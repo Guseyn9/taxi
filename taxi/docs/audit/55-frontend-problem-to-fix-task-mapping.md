@@ -91,6 +91,17 @@
 | FE-T034 | Verify deployment configuration and browser-delivery controls | FRP-104, FRP-105, FRP-106, FRP-107, FRP-108, FRP-109, FRP-110 | Actual pilot URL/CDN/host; build artifact | Inspect effective minification, CORS and security/cache headers; inspect public output; test service-worker behavior and analytics monkey-patching side effects against the deployed artifact. |
 | FE-T035 | Reconcile release identity, build reproducibility and public assets | FRP-115, FRP-116, FRP-117, FRP-126, FRP-127, FRP-139, FRP-140 | Release owner; complete runtime/external asset reference check; supported Node version | Establish authoritative app identity/version; remove tracked-source mutation from build lifecycle; align Leaflet versions; prove asset references before removal; align Node documentation with package engines; verify installed-app metadata and emitted artifacts. |
 
+
+### G. Explicit lifecycle and cross-layer acceptance tasks
+
+| Task ID | Proposed task | Problem IDs | Dependencies | Acceptance criteria |
+|---|---|---|---|---|
+| FE-T040 | Remove or explicitly isolate synthetic Voting arrival/code-confirmation success | FRP-003 | Frontend command path; backend PIN authority contract | Frontend cannot report arrival/boarding success from a stub or synthetic response; the real request/result is surfaced; backend PIN authority remains a separate gate under FE-T043. |
+| FE-T041 | Enforce waiting-time action range at the driver action boundary | FRP-025 | Approved waiting-time range and backend validation contract | Frontend validates the approved range and displays a clear rejection; boundary values are tested; server-side enforcement is independently verified and not inferred from the UI. |
+| FE-T042 | Define and implement the accepted multi-stop completion contract | FRP-029 | Product and backend lifecycle decision | A versioned decision defines multi-stop completion/preconditions and the accepted server transition; each supported frontend surface follows it; contract tests cover intermediate and final stops. |
+| FE-T043 | Verify authoritative boarding PIN validation and reject incorrect well-formed PINs | FRP-064 | Backend authorization contract; controlled live/backend negative test | Backend rejects incorrect but well-formed PINs and accepts only the order-bound valid PIN; record backend version, fixture and readback. Frontend shape validation is not closure evidence. |
+| FE-T044 | Define and enforce a canonical backend offer/order-mode field | FRP-065 | Versioned API contract; live-tenant readback | One canonical field and enum are documented; frontend classification uses that field; tenant readback and compatibility tests prove the same mode is interpreted consistently. |
+
 ## 4. Cross-layer items that are not frontend-only remediation
 
 The following IDs must remain explicitly blocked/deferred until the named external evidence exists:
@@ -111,7 +122,7 @@ This table is a dependency guard, not a declaration that all listed items are eq
 
 ## 5. Alias and coverage reconciliation
 
-- Active Problem IDs are mapped in FE-T001…FE-T039.
+- Active Problem IDs are mapped in FE-T001…FE-T044.
 - FRP-101 is a historical composite alias for FRP-129…FRP-135; it is not an additional remediation item.
 - FRP-103 is a superseded supply-chain grouping; its observations are represented by FRP-121…FRP-124 and it is not an additional remediation item.
 - No FRP ID is renumbered, deleted or silently marked fixed.
