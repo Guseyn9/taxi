@@ -214,7 +214,7 @@ Remaining Track 1 exit evidence:
 
 ## Stage 55 continuation checkpoint — problem-to-task mapping
 
-Stage 55 completed on `audit/frontend-inventory`. The branch now contains `55-frontend-problem-to-fix-task-mapping.md`, which maps active Problem IDs to 35 proposed remediation, decision and evidence tasks (FE-T001…FE-T035), with dependencies and acceptance criteria. FRP-101 and FRP-103 remain historical aliases and are not separate remediation items. No FRP priorities were changed. No application source, tests, manifests, lockfiles, CI or deployment files were changed; no tests/build were run.
+Stage 55 completed on `audit/frontend-inventory`. The branch now contains `55-frontend-problem-to-fix-task-mapping.md`, which maps active Problem IDs to 35 proposed remediation, decision and evidence tasks (FE-T001…FE-T039), with dependencies and acceptance criteria. FRP-101 and FRP-103 remain historical aliases and are not separate remediation items. No FRP priorities were changed. No application source, tests, manifests, lockfiles, CI or deployment files were changed; no tests/build were run.
 
 ### Next step — Stage 56
 
