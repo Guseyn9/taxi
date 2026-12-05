@@ -214,7 +214,7 @@ Remaining Track 1 exit evidence:
 
 ## Stage 55 continuation checkpoint — problem-to-task mapping
 
-Stage 55 completed on `audit/frontend-inventory`. The branch now contains `55-frontend-problem-to-fix-task-mapping.md`, which maps active Problem IDs to 35 proposed remediation, decision and evidence tasks (FE-T001…FE-T039), with dependencies and acceptance criteria. FRP-101 and FRP-103 remain historical aliases and are not separate remediation items. No FRP priorities were changed. No application source, tests, manifests, lockfiles, CI or deployment files were changed; no tests/build were run.
+Stage 55 completed on `audit/frontend-inventory`. The branch now contains `55-frontend-problem-to-fix-task-mapping.md`, which maps all 138 active Problem IDs to 39 proposed remediation, decision and evidence tasks (FE-T001…FE-T039), with dependencies and acceptance criteria. FRP-101 and FRP-103 remain historical aliases and are not separate remediation items. No FRP priorities were changed. No application source, tests, manifests, lockfiles, CI or deployment files were changed; no tests/build were run.
 
 ### Next step — Stage 56
 
@@ -225,4 +225,4 @@ Validate Stage 55's one-to-many mapping against the complete observation crosswa
 4. Reconcile task dependencies and acceptance criteria against the attribute matrix; flag criteria that require backend, tenant, device, CI or production evidence.
 5. Record coverage counts and exceptions. Do not implement fixes, run tests, change priorities or imply pilot readiness.
 
-Starting branch HEAD before Stage 56: commit created by the Stage 55 README index update. Verify the actual branch head before continuing; do not assume this checkpoint remains current if another writer has committed.
+Starting branch HEAD before Stage 56: `68ee14aa5a214f27c3570a0fb127b9b32e237d11`. Verify the actual branch head before continuing; do not assume this checkpoint remains current if another writer has committed.
