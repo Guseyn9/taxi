@@ -81,7 +81,7 @@ The table below is the Stage 56 traceability view of the Stage 55 work packages.
 | FE-T033 | FRP-121, FRP-122, FRP-123, FRP-124, FRP-129, FRP-130, FRP-131, FRP-132, FRP-133, FRP-134, FRP-135 | P1/P2 conditional | [28 supply chain](./28-dependencies-and-supply-chain.md) |
 | FE-T034 | FRP-104, FRP-105, FRP-106, FRP-107, FRP-108, FRP-109, FRP-110 | P1/P2 conditional | [29 deployment](./29-production-deployment-and-browser-delivery.md) |
 | FE-T035 | FRP-115, FRP-116, FRP-117, FRP-126, FRP-127, FRP-139, FRP-140 | P2 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md), [08 runtime](./08-runtime-build-integrations.md) |
-| FE-T040 | FRP-003 | P0 | [02 API register](./02-api-register.md), [11 reachability](./11-api-reachability-and-fsm-branching.md) |
+| FE-T040 | FRP-003 | P0 conditional — only where it intersects PIN authority | [02 API register](./02-api-register.md), [11 reachability](./11-api-reachability-and-fsm-branching.md) |
 | FE-T041 | FRP-025 | Unranked — no priority assigned | [04 driver forms](./04-driver-forms-and-actions.md) |
 | FE-T042 | FRP-029 | Unranked — no priority assigned | [05 page flows](./05-page-flows-and-action-gates.md) |
 | FE-T043 | FRP-064 | P0 | [09 pilot gates](./09-test-execution-and-pilot-gates.md), [32 PIN/Offer](./32-boarding-code-and-offer-contracts.md) |
