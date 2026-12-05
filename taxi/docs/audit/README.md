@@ -99,7 +99,10 @@ File counts are inventory metrics, not quality or test-coverage metrics. Presenc
 | 52. Problem boundary validation and crosswalk completion | 118 original IDs reconciled; nine independently actionable splits added (FRP-119…127); car crosswalk expanded to explicit rows; remaining broad boundaries documented | [52-frontend-problem-boundary-validation.md](./52-frontend-problem-boundary-validation.md) |
 | 53. Frontend problem attribute normalization | Added a 140-ID attribute matrix covering classification, affected role/operation, evidence grade, dependencies and proposed closure evidence; priorities unchanged; no source changes | [53-frontend-problem-attribute-normalization.md](./53-frontend-problem-attribute-normalization.md) |
 | 54. Targeted problem-boundary review | Split independent upload, dependency, emulator, public-asset and metadata problems into stable IDs FRP-128…FRP-140; retained shared coordinate/provider/API-contract clusters where evidence did not justify a split; no application source changes | [54-frontend-problem-boundary-review.md](./54-frontend-problem-boundary-review.md) |
+| 55. Frontend problem-to-fix-task mapping | Mapped active FRP IDs to 35 proposed tasks with dependencies and acceptance criteria; preserved external gates and historical aliases; no application source changes | [55-frontend-problem-to-fix-task-mapping.md](./55-frontend-problem-to-fix-task-mapping.md) |
 ## Change log
+
+- Stage 55: mapped active Problem IDs to 35 proposed fix/decision/evidence tasks, with dependencies and measurable acceptance criteria. FRP-101 and FRP-103 remain historical aliases only; no priorities changed and no application source/tests changed.
 
 - Stage 51: extracted and normalized candidate frontend problems from existing reports 01–50 into stable IDs FRP-001…FRP-118 ([problem register](./FRONTEND-PROBLEM-REGISTER.md), [observation crosswalk](./FRONTEND-OBSERVATION-MAP.md)). Several duplicate observations were provisionally merged while distinct mechanisms were kept separate. This is an initial candidate register, not a final approved problem count or remediation backlog; no application source/tests changed.
 
