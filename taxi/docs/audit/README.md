@@ -101,7 +101,10 @@ File counts are inventory metrics, not quality or test-coverage metrics. Presenc
 | 54. Targeted problem-boundary review | Split independent upload, dependency, emulator, public-asset and metadata problems into stable IDs FRP-128…FRP-140; retained shared coordinate/provider/API-contract clusters where evidence did not justify a split; no application source changes | [54-frontend-problem-boundary-review.md](./54-frontend-problem-boundary-review.md) |
 | 55. Frontend problem-to-fix-task mapping | Mapped active FRP IDs to 44 proposed tasks with dependencies and acceptance criteria; preserved external gates and historical aliases; no application source changes | [55-frontend-problem-to-fix-task-mapping.md](./55-frontend-problem-to-fix-task-mapping.md) |
 | 56. Frontend task coverage and boundary validation | Verified 138/138 active FRP IDs map exactly once to 44 work packages; added source-report traceability and inherited priority summaries; identified work packages requiring child-ticket decomposition; no application source changes | [56-frontend-task-coverage-and-boundary-validation.md](./56-frontend-task-coverage-and-boundary-validation.md) |
+| 57. Frontend atomic child tickets | Decomposed 17 split-required parent packages into 84 one-FRP child tickets; preserved original priority/evidence/owner dependencies; no source changes | [57-frontend-atomic-child-tickets.md](./57-frontend-atomic-child-tickets.md) |
 ## Change log
+
+- Stage 57: decomposed 17 split-required parent work packages into 84 atomic child tickets, one per FRP; preserved original priority/evidence and source traceability; owners remain unassigned pending repository ownership review. No source changes.
 
 - Stage 56: validated 138 active FRP IDs against the crosswalk, attribute matrix and 44-task map; closed five omitted task assignments, added source-report links and inherited priority summaries, and identified work packages requiring child-ticket decomposition. No priorities or application source changed.
 
