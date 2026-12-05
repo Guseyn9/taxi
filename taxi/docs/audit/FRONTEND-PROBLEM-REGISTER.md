@@ -2,6 +2,9 @@
 
 ## Purpose and status
 
+- Attribute matrix: [FRONTEND-PROBLEM-ATTRIBUTES.md](./FRONTEND-PROBLEM-ATTRIBUTES.md) — normalized classification, role/operation, evidence grade, dependencies and proposed closure evidence (Stage 53).
+
+
 This is the first normalized candidate register derived from audit stages 01–50. It is **not** a replacement for the 50 source reports or the closure matrix. It separates candidate problems from observations, architecture/contract dependencies, and evidence gaps.
 
 - Source baseline: `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`
