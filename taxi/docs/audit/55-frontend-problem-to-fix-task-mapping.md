@@ -33,6 +33,8 @@
 | FE-T005 | Keep location text and selected coordinates consistent | FRP-012 | Geocoding/component contract | Editing address text invalidates or re-resolves stale coordinates; displayed address and submitted coordinate pair are demonstrably associated. |
 | FE-T006 | Resolve driver registration requirements and field semantics | FRP-015, FRP-016, FRP-017 | Product/backend registration contract; tenant requirement map | Approved field mapping and approval lifecycle are documented; selector options match the accepted document-type domain; pre-approval vehicle payload behavior is explicitly accepted or corrected and tested. |
 | FE-T007 | Make driver profile save and document upload outcomes reliable | FRP-018, FRP-019 | Backend multi-request semantics and upload response contract | Partial failure is surfaced with a recoverable state; success is reported only when required IDs/updates are confirmed; retry does not duplicate or corrupt profile data. |
+| FE-T036 | Enforce secure transport for location notification endpoints | FRP-004 | Actual endpoint URL, host and TLS availability | No credential or location payload is sent over plaintext HTTP; production endpoint uses the approved HTTPS origin; redirects, certificate failures and fallback behavior are tested. |
+| FE-T037 | Constrain trip retrieval by the requested trip type and identity | FRP-005 | Canonical trip query contract | Request filters are passed and validated; returned records are checked against the requested trip type/identity; unrelated trips cannot enter the caller's state; tests cover empty and mixed responses. |
 
 ### B. Driver actions, order lifecycle and command reliability
 
@@ -45,6 +47,8 @@
 | FE-T012 | Preserve FSM command identity and make timeout/retry recovery unambiguous | FRP-078, FRP-079, FRP-080, FRP-081, FRP-082 | FSM command/status contract | Retry reuses the original command/idempotency identity; POST has a bounded deadline; 404 semantics are contractually defined; polling uses bounded backoff/jitter; timeout triggers status/order reconciliation, not an assumed cancellation. |
 | FE-T013 | Define polling failure, stale-state and recovery behavior | FRP-035, FRP-036, FRP-037, FRP-083, FRP-084 | Runtime transport behavior; cross-role acceptance environment | Failed reads/mutations cannot leave a watcher permanently stalled; stale state is signaled; retry cadence is bounded/backed off; Passenger/Driver refresh behavior is tested in the deployed mode. |
 | FE-T014 | Model order-creation follow-up confirmation as partial success | FRP-120 | Voting confirmation authority and order readback contract | Order creation and follow-up confirmation have separate outcomes; failed confirmation is observable and recoverable without falsely claiming that the already-created order was rolled back. |
+| FE-T038 | Define rating payload, submission lifecycle and durable result evidence | FRP-032, FRP-046 | Rating API schema; idempotency/retry/readback contract | Tips/comment are included only according to the approved API schema; modal state reflects pending/success/failure; retries are safe; durable readback or explicit evidence limitation is documented; no duplicate submission is inferred without proof. |
+| FE-T039 | Define concurrent MessageModal message handling | FRP-077 | Product decision on whether concurrent messages are valid | If concurrency is valid, messages are queued/serialized without loss; if not, duplicate opens are suppressed by an explicit policy; tests cover overlapping triggers and dismissal. |
 
 ### C. Order state, account isolation, vehicle and location
 
@@ -107,7 +111,7 @@ This table is a dependency guard, not a declaration that all listed items are eq
 
 ## 5. Alias and coverage reconciliation
 
-- Active Problem IDs are mapped in FE-T001…FE-T035.
+- Active Problem IDs are mapped in FE-T001…FE-T039.
 - FRP-101 is a historical composite alias for FRP-129…FRP-135; it is not an additional remediation item.
 - FRP-103 is a superseded supply-chain grouping; its observations are represented by FRP-121…FRP-124 and it is not an additional remediation item.
 - No FRP ID is renumbered, deleted or silently marked fixed.
