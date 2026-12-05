@@ -210,3 +210,19 @@ Remaining Track 1 exit evidence:
 3. Verify production bundle/test-mode exclusion and effective browser security headers.
 4. Close or explicitly risk-accept all open frontend findings in `FRONTEND-CLOSURE-MATRIX.md`; move backend/deployment dependencies to their own evidence owners rather than marking them closed.
 5. Once these frontend-only conditions are satisfied, begin the independent backend audit. Do not start integration closure until both independent audits have their own evidence.
+
+
+## Stage 55 continuation checkpoint — problem-to-task mapping
+
+Stage 55 completed on `audit/frontend-inventory`. The branch now contains `55-frontend-problem-to-fix-task-mapping.md`, which maps active Problem IDs to 35 proposed remediation, decision and evidence tasks (FE-T001…FE-T035), with dependencies and acceptance criteria. FRP-101 and FRP-103 remain historical aliases and are not separate remediation items. No FRP priorities were changed. No application source, tests, manifests, lockfiles, CI or deployment files were changed; no tests/build were run.
+
+### Next step — Stage 56
+
+Validate Stage 55's one-to-many mapping against the complete observation crosswalk and the 140-row attribute matrix. Specifically:
+1. Prove every active FRP ID is mapped exactly once or has an explicit alias/deferred disposition; prove every observation is represented by at least one FRP and mapped task.
+2. Identify task groups that combine independently owned code paths or incompatible acceptance evidence; split only where the source evidence supports independent fixes.
+3. Add exact source-report/observation links to each task, and task-level priority inheritance without changing the source FRP priorities.
+4. Reconcile task dependencies and acceptance criteria against the attribute matrix; flag criteria that require backend, tenant, device, CI or production evidence.
+5. Record coverage counts and exceptions. Do not implement fixes, run tests, change priorities or imply pilot readiness.
+
+Starting branch HEAD before Stage 56: commit created by the Stage 55 README index update. Verify the actual branch head before continuing; do not assume this checkpoint remains current if another writer has committed.
