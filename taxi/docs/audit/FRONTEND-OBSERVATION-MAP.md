@@ -142,6 +142,8 @@ Notation:
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-16 build lifecycle mutates tracked version metadata | FRP-127 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-14 stale/test-only WhatsApp endpoint and key constants | FRP-118 |
 
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | Historical composite alias retained for traceability; its source observations are now mapped individually to FRP-121…FRP-124 | FRP-103 (alias) |
+
 ## Coverage and limitations
 
 - Stage 01 is inventory context, not a defect list.
