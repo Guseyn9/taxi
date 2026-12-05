@@ -111,13 +111,20 @@ Notation:
 | [41 GPS](./41-driver-gps-acquisition-transmission-and-stale-position-recovery.md), [42 location contract](./42-backend-location-contract-and-dispatch-dependency.md) | UI-41-04, UI-42-02 no freshness/accuracy in request; timestamp ignored | FRP-092 |
 | [41 GPS](./41-driver-gps-acquisition-transmission-and-stale-position-recovery.md) | UI-41-05 emulator sampler retains stale point | FRP-093 |
 | [42 location contract](./42-backend-location-contract-and-dispatch-dependency.md) | UI-42-01/03 backend location persistence/dispatch and update/readback evidence unavailable | FRP-094 |
-| [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-01/05 MIME validation and avatar file-type boundary | FRP-095 |
+| [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-01 registration multi-file MIME validation | FRP-095 |
+| [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-05 avatar file-type/size validation boundary | FRP-128 |
 | [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-02 missing explicit size/count limits | FRP-096 |
 | [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-03 private:0 upload flag | FRP-097 |
 | [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-04 upload response normalization | FRP-098 |
 | [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-06 object URL revocation | FRP-099 |
 | [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-07 Sandbox import bounds/schema/depth | FRP-100 |
-| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-02…07, SUPPLY-28-12 affected dependency versions | FRP-101 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-02 webpack-dev-server 5.2.0 advisory match | FRP-129 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-03 PostCSS 8.5.2 advisory match | FRP-130 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-04 minimatch 3.0.4 advisory match | FRP-131 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-05 nested loader-utils 1.2.3 advisory match | FRP-132 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-06 nested cross-spawn 7.0.1 advisory match | FRP-133 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-07 Axios 0.21.4 advisory match | FRP-134 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-12 micromatch 3.1.10 advisory match | FRP-135 |
 | [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-01 missing automated advisory gate | FRP-102 |
 | [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-08 vendored package provenance/ownership | FRP-121 |
 | [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-09 alternate `package_fixed.json` manifest | FRP-122 |
@@ -131,14 +138,20 @@ Notation:
 | [29 deployment](./29-production-deployment-and-browser-delivery.md) | DEPLOY-29-06 analytics monkey-patching | FRP-109 |
 | [29 deployment](./29-production-deployment-and-browser-delivery.md) | DEPLOY-29-07 cache policy sensitive paths | FRP-110 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-01/02 tracked/browser emulator credentials | FRP-111 |
-| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-03…06 exposed mutating emulator controls | FRP-112 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-03 emulator controls exposed through application page composition | FRP-112 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-04 emulator operations mutate backend state | FRP-136 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-05 Check action may mutate backend state | FRP-137 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-06 Stop does not guarantee backend drivers offline | FRP-138 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md), [09 pilot gates](./09-test-execution-and-pilot-gates.md) | PUB-30-07, PILOT-GATE-04 CI traces/artifacts retention and secret review | FRP-113 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-08 internal reports/configuration in public directory | FRP-114 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-17 environment files not explicitly ignored | FRP-125 |
-| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-09/10 mock map data and unused public assets | FRP-115 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-09 public mock map data used by route path | FRP-115 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-10 unused public custom UI assets | FRP-139 |
 | [08 runtime](./08-runtime-build-integrations.md), [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | EXT-05, PUB-30-12 Leaflet package/CDN version mismatch | FRP-116 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-11 Create React App identity remains in web manifest | FRP-117 |
-| [08 runtime](./08-runtime-build-integrations.md), [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | BUILD-04, PUB-30-15 project/version metadata mismatch | FRP-126 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-15 application name/version metadata mismatch | FRP-126 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-15 Node.js documentation/package-engine mismatch | FRP-140 |
+| [08 runtime](./08-runtime-build-integrations.md), [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | BUILD-04 and PUB-30-16 tracked version metadata mutation during build lifecycle | FRP-127 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-16 build lifecycle mutates tracked version metadata | FRP-127 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-14 stale/test-only WhatsApp endpoint and key constants | FRP-118 |
 
