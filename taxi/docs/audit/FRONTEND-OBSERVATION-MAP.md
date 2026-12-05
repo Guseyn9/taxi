@@ -5,6 +5,7 @@
 Maps source observations from the existing audit package to normalized candidate problems in [FRONTEND-PROBLEM-REGISTER.md](./FRONTEND-PROBLEM-REGISTER.md). Source reports remain authoritative for full evidence, caveats and exact code references.
 
 Notation:
+- Superseded composite IDs remain in the register as historical aliases; their source observations are mapped to the split IDs identified there.
 - `FRP-nnn` = candidate independent problem.
 - A report-level item without a stable finding ID is identified by its report number and section/subject.
 - A finding mapped to more than one problem is intentionally split where its observations describe different mechanisms.
@@ -43,7 +44,8 @@ Notation:
 | [05 page flows](./05-page-flows-and-action-gates.md), [07 Platform Interface](./07-platform-interface-fsm-legacy.md), [24 terminal actions](./24-order-terminal-transitions-and-concurrent-actions.md), [37 error propagation](./37-backend-error-propagation-to-ui.md) | FLOW-01, PI-07, TERM-24-04, UI-37-01 same Map Finish failure path | FRP-027 |
 | [05 page flows](./05-page-flows-and-action-gates.md) | FLOW-02 client-side position gates | FRP-028 |
 | [05 page flows](./05-page-flows-and-action-gates.md) | FLOW-03 multi-stop completion semantics | FRP-029 |
-| [05 page flows](./05-page-flows-and-action-gates.md), [24 terminal actions](./24-order-terminal-transitions-and-concurrent-actions.md) | FLOW-04, FLOW-05, TERM-24-02, TERM-24-03 surface overlap, locks and duplicate completion entry points | FRP-030 |
+| [05 page flows](./05-page-flows-and-action-gates.md) | FLOW-04 independently implemented lifecycle handlers across detailed Order page, map primary action and CardModal | FRP-030 |
+| [05 page flows](./05-page-flows-and-action-gates.md), [24 terminal actions](./24-order-terminal-transitions-and-concurrent-actions.md) | FLOW-05, TERM-24-02, TERM-24-03 local mutation guards are not shared across surfaces/entry points | FRP-119 |
 | [05 page flows](./05-page-flows-and-action-gates.md) | FLOW-06 cancel modal closes during request | FRP-031 |
 | [05 page flows](./05-page-flows-and-action-gates.md), [14 chat/SOS/rating](./14-passenger-chat-sos-rating.md) | FLOW-07, RATE-14-01 tips/comment omitted from rating payload | FRP-032 |
 | [05 page flows](./05-page-flows-and-action-gates.md), [37 error propagation](./37-backend-error-propagation-to-ui.md) | FLOW-08, UI-37-03 rating modal closes before request result | FRP-033 |
@@ -87,7 +89,8 @@ Notation:
 | [33 pricing](./33-pricing-currency-and-fare-contract.md) | P1-PRICE-33-06 frontend final-price truncation and authority gap | FRP-071 |
 | [33 pricing](./33-pricing-currency-and-fare-contract.md) | Quote expiry / price immutability not visible in reviewed frontend path | FRP-072 |
 | [34 lifecycle matrix](./34-order-lifecycle-transition-and-transport-matrix.md) | LIFE-34-01/02 lifecycle command boundary and mode-specific transition branches | FRP-073 |
-| [35 API success](./35-http-200-business-errors-and-api-success-semantics.md) | API-35-01…04 validators/callers disagree about business success | FRP-074 |
+| [35 API success](./35-http-200-business-errors-and-api-success-semantics.md) | API-35-01, API-35-02, API-35-04 response classifier disagreement and caller-dependent business-error detection | FRP-074 |
+| [35 API success](./35-http-200-business-errors-and-api-success-semantics.md), [02 API register](./02-api-register.md) | API-35-03 `postDrive` suppresses follow-up Voting confirmation failure after order creation | FRP-120 |
 | [36 direct mutations](./36-direct-api-mutation-paths-bypassing-gateway.md) | API-36-01…03 direct mutation paths bypass Gateway | FRP-075 |
 | [37 error propagation](./37-backend-error-propagation-to-ui.md) | UI-37-02 Start rejection; UI-37-04 along-the-way failures suppressed | FRP-076 |
 | [37 error propagation](./37-backend-error-propagation-to-ui.md) | UI-37-05 singleton MessageModal | FRP-077 |
@@ -98,7 +101,11 @@ Notation:
 | [25 timeouts](./25-api-failures-timeouts-and-recovery.md) | TERM-25-05 timeout is not command cancellation | FRP-082 |
 | [25 timeouts](./25-api-failures-timeouts-and-recovery.md) | TERM-25-06 no explicit stale-data signal | FRP-083 |
 | [25 timeouts](./25-api-failures-timeouts-and-recovery.md) | TERM-25-07 no polling backoff | FRP-084 |
-| [40 car consistency](./40-driver-cars-and-capacity-consistency.md) | UI-40-01…05 primary/driven car, cache, capacity, async create and profile reconciliation | FRP-085…089 |
+| [40 car consistency](./40-driver-cars-and-capacity-consistency.md) | UI-40-01 primary vs driven car state | FRP-085 |
+| [40 car consistency](./40-driver-cars-and-capacity-consistency.md) | UI-40-02 same-user car-list reload suppressed after logout/login | FRP-086 |
+| [40 car consistency](./40-driver-cars-and-capacity-consistency.md) | UI-40-03 silent four-seat capacity fallback | FRP-087 |
+| [40 car consistency](./40-driver-cars-and-capacity-consistency.md) | UI-40-04 car creation and list refresh not awaited as one operation | FRP-088 |
+| [40 car consistency](./40-driver-cars-and-capacity-consistency.md) | UI-40-05 active vehicle and user profile contract not reconciled after car update | FRP-089 |
 | [41 GPS](./41-driver-gps-acquisition-transmission-and-stale-position-recovery.md) | UI-41-01 no ordinary Driver publisher | FRP-090 |
 | [41 GPS](./41-driver-gps-acquisition-transmission-and-stale-position-recovery.md) | UI-41-02/03 stale GPS fix and persisted coordinates without age gate | FRP-091 |
 | [41 GPS](./41-driver-gps-acquisition-transmission-and-stale-position-recovery.md), [42 location contract](./42-backend-location-contract-and-dispatch-dependency.md) | UI-41-04, UI-42-02 no freshness/accuracy in request; timestamp ignored | FRP-092 |
@@ -112,7 +119,10 @@ Notation:
 | [27 uploads](./27-file-upload-and-user-content-security.md) | FILE-27-07 Sandbox import bounds/schema/depth | FRP-100 |
 | [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-02…07, SUPPLY-28-12 affected dependency versions | FRP-101 |
 | [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-01 missing automated advisory gate | FRP-102 |
-| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-08…11 vendored package, alternate manifest, install scripts, license metadata | FRP-103 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-08 vendored package provenance/ownership | FRP-121 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-09 alternate `package_fixed.json` manifest | FRP-122 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-10 install scripts in dependency tree | FRP-123 |
+| [28 supply chain](./28-dependencies-and-supply-chain.md) | SUPPLY-28-11 incomplete license metadata | FRP-124 |
 | [29 deployment](./29-production-deployment-and-browser-delivery.md) | DEPLOY-29-01 minification disabled | FRP-104 |
 | [29 deployment](./29-production-deployment-and-browser-delivery.md) | DEPLOY-29-02 CORS origin trailing slash | FRP-105 |
 | [29 deployment](./29-production-deployment-and-browser-delivery.md) | DEPLOY-29-03 response headers absent from repository config | FRP-106 |
@@ -123,10 +133,13 @@ Notation:
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-01/02 tracked/browser emulator credentials | FRP-111 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-03…06 exposed mutating emulator controls | FRP-112 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md), [09 pilot gates](./09-test-execution-and-pilot-gates.md) | PUB-30-07, PILOT-GATE-04 CI traces/artifacts retention and secret review | FRP-113 |
-| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-08, PUB-30-17 public internal files and environment ignore gap | FRP-114 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-08 internal reports/configuration in public directory | FRP-114 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-17 environment files not explicitly ignored | FRP-125 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-09/10 mock map data and unused public assets | FRP-115 |
 | [08 runtime](./08-runtime-build-integrations.md), [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | EXT-05, PUB-30-12 Leaflet package/CDN version mismatch | FRP-116 |
-| [08 runtime](./08-runtime-build-integrations.md), [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | BUILD-04, PUB-30-11/15/16 build identity/version/manifest lifecycle | FRP-117 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-11 Create React App identity remains in web manifest | FRP-117 |
+| [08 runtime](./08-runtime-build-integrations.md), [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | BUILD-04, PUB-30-15 project/version metadata mismatch | FRP-126 |
+| [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-16 build lifecycle mutates tracked version metadata | FRP-127 |
 | [30 public artifacts](./30-public-repository-artifacts-emulator-and-ci-exposure.md) | PUB-30-14 stale/test-only WhatsApp endpoint and key constants | FRP-118 |
 
 ## Coverage and limitations
