@@ -16,6 +16,7 @@ Created `FRONTEND-PROBLEM-ATTRIBUTES.md` with a normalized row for each of the 1
 - affected role and operation, stated conservatively where exact UI details are not in the register;
 - evidence grade;
 - dependency/evidence owner;
+- existing priority copied unchanged; root-cause status and impact status, explicitly distinguishing source-visible mechanisms from proven causal explanations and measured user/business impact;
 - proposed closure evidence.
 
 The matrix is an index; detailed source observations remain authoritative.
