@@ -193,3 +193,18 @@ The `npm ci` output reports **175 vulnerabilities** in the installed dependency 
 - Artifact retention expiry reported by GitHub: 2027-01-05.
 
 **A2 status: COMPLETE.** The three required checks ran against the exact pinned source SHA and their raw evidence is retained. The 175 dependency vulnerabilities and warning-only build output remain findings to address in the relevant audit work; they do not invalidate the successful configured production build.
+
+
+## 10. A4/A5 follow-up — 2026-12-06
+
+### A4 — Playwright artifacts
+
+The pinned Playwright config and E2E run #178 logs were reviewed. Run #178 (exact pinned source SHA) completed with 19 passed and 2 flaky retries. Its workflow uploaded 34 files (20,536,179 bytes), including trace ZIPs, screenshots and error-context files for failed attempts. The seven-day artifact has expired and cannot be downloaded now. The source config explicitly disables trace for TEST-E2E-009 because that trace was observed to contain passenger/driver session tokens; the README says other scenario projects still produce traces with the same tokens. The setup project has a targeted error-context stripping reporter, but this does not sanitize other scenario artifacts. See [Playwright artifact privacy/retention review](./FRONTEND-TRACK1-PLAYWRIGHT-ARTIFACT-RETENTION-REVIEW.md). **A4 remains partially reviewed/open** pending binary artifact and ACL inspection.
+
+### A5 — regression-test gaps
+
+The pinned source tree has 51 Jest test files and 12 Playwright spec files. Eight A5 areas were mapped to current tests and missing assertions: Chat WebSocket, Rating payload/error/retry/readback, waiting-time and price business errors, candidate fallback consistency, passenger completion, simultaneous terminal commands, two-context role synchronization, and reload/account-switch recovery. See [A5 test-gap matrix](./FRONTEND-TRACK1-A5-TEST-GAP-MATRIX.md). **A5 identification is complete; test implementation/execution remains open** and must be performed on an approved implementation branch.
+
+### A3/A6 live-backend boundary
+
+The repository E2E README documents the `gruzvill` test tenant and shared driver/passenger accounts, but the exact backend version and explicit current authorization/scope for a new live run are not pinned in the audit evidence. The shared E2E workflow serializes access because the accounts/backend are shared. No new E2E run was started in this checkpoint. A3 and A6 remain open until the tenant/backend version and account scope are explicitly fixed and the shared-backend queue is clear.
