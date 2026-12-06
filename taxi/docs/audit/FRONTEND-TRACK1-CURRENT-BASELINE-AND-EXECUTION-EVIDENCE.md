@@ -57,8 +57,8 @@ The connected Vercel access could not retrieve the deployment details/logs for t
 | A1 — pin exact current `main` SHA and compare with audit baseline | **Completed.** `main` remains exactly `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; no source drift. |
 | A2 — run Jest/unit tests, TypeScript and production build against exact SHA | **Completed on 2026-12-06.** Exact-SHA Actions run #5 checked out `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; Jest 51/51 suites and 412/412 tests passed, `tsc --noEmit` passed, and the exact Vercel production build command completed successfully. Raw logs, exit codes, source/build hashes and the build tree are retained in Actions artifact `audit-a2-pinned-47634795785-1`. See section 9. |
 | A3 — Playwright against a selected tenant | **Open / separate live-backend evidence.** The existing workflow uses shared accounts/backend; no run was triggered as part of this frontend-only checkpoint. |
-| A4 — inspect Playwright traces/reports | **Open.** Current artifact contents and access policy were not inspected. |
-| A5 — close identified test gaps | **Open.** No tests were added or executed. |
+| A4 — inspect Playwright traces/reports | **Partial / open.** Pinned config and run #178 logs reviewed; artifact expired before binary inspection and ACL verification. See the Playwright artifact privacy review. |
+| A5 — close identified test gaps | **Identification complete / implementation open.** Eight target areas mapped to existing tests and missing assertions; see the A5 test-gap matrix. New tests must be added on an approved implementation branch. |
 | A6 — no-retry stability pass | **Open.** Requires deterministic isolation and coordination with the shared backend. |
 
 ## 5. Safe continuation boundary
@@ -72,7 +72,9 @@ The connected Vercel access could not retrieve the deployment details/logs for t
 **Conclusion:** Work-package A1 and A2 are completed with pinned-source evidence. A3–A6 remain open; no live-backend E2E or no-retry stability result is claimed by this checkpoint.
 
 
-## 6. A2 execution attempt — local runner unavailable (2026-12-06)
+## 6. Historical local A2 attempt — runner unavailable (2026-12-06)
+
+This was an initial failed route and is superseded by the successful exact-SHA Actions execution in section 9. It does not represent the final A2 status.
 
 A follow-up attempt was made to execute A2 outside GitHub Actions, using the exact pinned source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`.
 
