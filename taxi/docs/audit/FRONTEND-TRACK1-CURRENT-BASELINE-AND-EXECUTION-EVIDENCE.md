@@ -186,7 +186,8 @@ The `npm ci` output reports **175 vulnerabilities** in the installed dependency 
 
 ### Artifact and hashes
 
-- Actions artifact: `audit-a2-pinned-47634795785-1`.
+- Actions run: [#5 — 47634795785](https://github.com/Guseyn9/taxi/actions/runs/47634795785).
+- Actions artifact: [`audit-a2-pinned-47634795785-1`](https://github.com/Guseyn9/taxi/actions/runs/47634795785/artifacts/15980814208).
 - Artifact ID: `15980814208`.
 - Size: 23,514,564 bytes.
 - GitHub artifact SHA-256 digest: `fd22f06c9ae193a6b4b1558d7821449fa579daca1288cfc9769bceb9c39cc627`.
