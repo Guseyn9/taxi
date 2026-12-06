@@ -131,3 +131,17 @@ The job logs provide the following historical results:
 The run had no downloadable Actions artifacts. The logs were inspected directly. The successful job summaries and log lines are historical execution evidence only; they do not close A2 for `8cd07c9...`.
 
 This discovery refines, but does not remove, the A2 blocker: the project has demonstrated a working Node 24 CI configuration on a later, divergent PR merge. That workflow and run are not present on the pinned baseline. A fresh run against the exact pinned SHA still requires a runner path that checks out that SHA, or a prepared exact-SHA checkout in an environment with Node 24.x and dependencies.
+
+
+## 8. Exact-SHA Actions runner prepared, but no run was created
+
+To remove the local-container limitation, an isolated workflow was added on `audit/frontend-inventory` only:
+
+- Workflow file: `.github/workflows/audit-a2-pinned.yml`.
+- Workflow-file commit: `6ea02f76f5811d27258cb472d7d5c1eb5e5ad593`.
+- It checks out the immutable target SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf` into a separate `source/` directory, installs Node 24.x and locked dependencies, then runs `npm run test:nix -- --runInBand`, `npx --no-install tsc --noEmit`, and `npm run build:nix`. It records environment identity, raw logs, exit codes, before/after git status and build file hashes as a 30-day Actions artifact.
+- It is scoped to pushes changing this workflow on `audit/frontend-inventory`; it does not alter `main`, application source, or invoke shared-backend E2E tests.
+
+After committing the workflow, GitHub reports the workflow definition as active (workflow ID `442853665`), but the commit has **zero associated push runs**, and the branch's Actions run listing is empty. The available GitHub connection exposes read operations for workflow runs and rerun operations for existing runs, but no workflow-dispatch or repository-dispatch action. The local execution container still cannot reach GitHub over DNS. Therefore there is currently no supported way through the available execution interfaces to start this newly prepared workflow.
+
+**A2 remains OPEN.** The workflow is prepared but has not run; no tests, typecheck or build are claimed from it. To start it without changing `main` or opening a PR, a push to `audit/frontend-inventory` from an authenticated Git client with Actions-triggering credentials is required (or an authorized manual workflow dispatch once the workflow is available on the default branch). Once it runs, inspect the run and artifact before changing A2 status.
