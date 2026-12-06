@@ -91,3 +91,28 @@ The following source revalidations were performed after the original Stage 01–
 Detailed evidence: [Track 1 public artifacts, CI traces and release metadata revalidation](./FRONTEND-TRACK1-PUBLIC-ARTIFACTS-CI-AND-METADATA-REVALIDATION.md) and [Track 1 browser delivery revalidation](./FRONTEND-TRACK1-BROWSER-DELIVERY-SOURCE-REVALIDATION.md).
 
 These are source-revalidation results, not fixes. No FRP IDs were added, removed or renumbered; no priority was changed; no application source, CI or deployment configuration was modified. Effective production headers, deployed bundle contents, secret rotation and CI artifact access remain external evidence gates.
+
+
+## F. Additional Track 1 source-revalidation reports
+
+The following reports supplement the numbered stages and existing matrix rows. They refine source evidence without changing FRP identities, priorities or application code.
+
+| Report | Existing findings covered | Consolidated status |
+|---|---|---|
+| [P0/P1 source revalidation](./FRONTEND-TRACK1-P0-P1-SOURCE-REVALIDATION.md) | FRP-007, 052, 054, 111, 112, 136–138 | Browser-source credential and emulator mechanisms remain open. Production bundle inclusion, credential validity/rotation, backend target restrictions and server cleanup/readback require external evidence. |
+| [Location and boarding source revalidation](./FRONTEND-TRACK1-LOCATION-AND-BOARDING-SOURCE-REVALIDATION.md) | FRP-003, 064, 090–092 | Web-client GPS publisher path and local stale-position behavior remain frontend findings; boarding authority is not established by local format checks or the legacy confirmation stub. Native/deployed publisher and server-side PIN validation remain external gates. |
+| [Upload, account-scope and recovery revalidation](./FRONTEND-TRACK1-UPLOAD-ACCOUNT-AND-RECOVERY-REVALIDATION.md) | FRP-097 and related registration/profile/logout recovery observations | Frontend upload/retry/cleanup paths are source-confirmed; file ACL, cross-account authorization, server cleanup and token revocation remain backend evidence gaps. |
+| [Security source revalidation](./FRONTEND-TRACK1-SECURITY-SOURCE-REVALIDATION.md) | Stages 44–45 and Sandbox | Pricing `eval`, tenant/config and HTML trust-boundary source paths remain open. No exploitability or tenant publisher authority is inferred. |
+| [Test-coverage reconciliation](./FRONTEND-TRACK1-TEST-COVERAGE-RECONCILIATION.md) | Stages 15, 16, 43–45 | Selected coverage statements reconciled against the pinned source tree; test presence is not execution evidence. Current-baseline Jest, TypeScript and build remain open. |
+
+## G. Current execution-evidence checkpoint — 2026-12-06
+
+- Audit branch HEAD at the start of this checkpoint: `ccb110c1cac2ce5529f1b958b0bc88ea8ea37f60`; pinned `main` remains `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. The audit branch is 188 commits ahead and 0 behind.
+- No GitHub Actions run was returned for the exact audit HEAD for either `push` or `pull_request`.
+- The repository has a Playwright E2E workflow and a manual isolated trip-finish workflow; neither is a dedicated Jest/TypeScript/production-build workflow. The E2E workflows use shared live backend accounts and are not substitutes for frontend-only checks.
+- The pinned package scripts define Jest and production build commands but no `typecheck` script. The build lifecycle writes `buildTimestamp` into tracked `src/version.json`; clean-tree effects must be recorded during any future build.
+- GitHub reports a successful Vercel status context for the audit HEAD (`Deployment has completed`, 2026-12-06 09:17:49 UTC). Vercel build logs, generated files, deployed bundle and effective headers were not independently inspected because connected team access could not retrieve the deployment.
+- **A1 complete:** exact `main` SHA verified against the pinned baseline. **A2–A6 open:** no Jest, TypeScript, production build, selected-tenant E2E, artifact review or no-retry stability execution is claimed by this checkpoint.
+
+Detailed record: [FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md).
+
