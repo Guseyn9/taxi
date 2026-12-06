@@ -55,7 +55,7 @@ The connected Vercel access could not retrieve the deployment details/logs for t
 | Plan item | Result at this checkpoint |
 |---|---|
 | A1 — pin exact current `main` SHA and compare with audit baseline | **Completed.** `main` remains exactly `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; no source drift. |
-| A2 — run Jest/unit tests, TypeScript and production build against exact SHA | **Open — execution evidence missing.** No suitable repository-connected runner for these three checks was available in this session. No test/build command was executed. |
+| A2 — run Jest/unit tests, TypeScript and production build against exact SHA | **Completed on 2026-12-06.** Exact-SHA Actions run #5 checked out `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; Jest 51/51 suites and 412/412 tests passed, `tsc --noEmit` passed, and the exact Vercel production build command completed successfully. Raw logs, exit codes, source/build hashes and the build tree are retained in Actions artifact `audit-a2-pinned-47634795785-1`. See section 9. |
 | A3 — Playwright against a selected tenant | **Open / separate live-backend evidence.** The existing workflow uses shared accounts/backend; no run was triggered as part of this frontend-only checkpoint. |
 | A4 — inspect Playwright traces/reports | **Open.** Current artifact contents and access policy were not inspected. |
 | A5 — close identified test gaps | **Open.** No tests were added or executed. |
@@ -65,11 +65,11 @@ The connected Vercel access could not retrieve the deployment details/logs for t
 
 - Do not treat the Vercel status context as a fresh Jest, TypeScript or build report.
 - Do not trigger the existing live-backend E2E workflows as a substitute for frontend-only checks.
-- Do not add a new runner/workflow merely to satisfy the evidence gate. First use an already approved, suitable runner if one becomes available; otherwise record the runner/access dependency explicitly.
-- Keep the source baseline pinned. Any future test report must name the exact frontend SHA, Node/npm versions, command, exit code, raw log location and artifact hashes.
+- The isolated `audit-a2-pinned.yml` workflow is an audit-only runner on `audit/frontend-inventory`; it checks out the immutable source SHA separately and does not change `main` or application source. Do not reuse it as a production deployment workflow.
+- Keep the source baseline pinned. The completed A2 report names the exact frontend SHA, Node/npm versions, commands, exit codes, raw log artifact and build hashes.
 - Preserve the separate frontend, backend and integration closure rules.
 
-**Conclusion:** Work-package A1 is current and verified. A2–A6 remain open; no execution result is claimed by this checkpoint.
+**Conclusion:** Work-package A1 and A2 are completed with pinned-source evidence. A3–A6 remain open; no live-backend E2E or no-retry stability result is claimed by this checkpoint.
 
 
 ## 6. A2 execution attempt — local runner unavailable (2026-12-06)
@@ -133,15 +133,63 @@ The run had no downloadable Actions artifacts. The logs were inspected directly.
 This discovery refines, but does not remove, the A2 blocker: the project has demonstrated a working Node 24 CI configuration on a later, divergent PR merge. That workflow and run are not present on the pinned baseline. A fresh run against the exact pinned SHA still requires a runner path that checks out that SHA, or a prepared exact-SHA checkout in an environment with Node 24.x and dependencies.
 
 
-## 8. Exact-SHA Actions runner prepared, but no run was created
+## 8. Exact-SHA Actions runner setup and initial attempts
 
-To remove the local-container limitation, an isolated workflow was added on `audit/frontend-inventory` only:
+An isolated workflow was added on `audit/frontend-inventory` only:
 
 - Workflow file: `.github/workflows/audit-a2-pinned.yml`.
-- Workflow-file commit: `6ea02f76f5811d27258cb472d7d5c1eb5e5ad593`.
-- It checks out the immutable target SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf` into a separate `source/` directory, installs Node 24.x and locked dependencies, then runs `npm run test:nix -- --runInBand`, `npx --no-install tsc --noEmit`, and `npm run build:nix`. It records environment identity, raw logs, exit codes, before/after git status and build file hashes as a 30-day Actions artifact.
-- It is scoped to pushes changing this workflow on `audit/frontend-inventory`; it does not alter `main`, application source, or invoke shared-backend E2E tests.
+- Initial workflow commit: `6ea02f76f5811d27258cb472d7d5c1eb5e5ad593`; workspace path fix: `511072ab8be13d6dbee2b23a13ca3ca27b7dcea1`; production-command alignment: `24b4df318d0df5ead887dbfc5b82624d16980149`.
+- Workflow ID: `442853665`.
+- The job checks out the immutable target SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf` into a separate `source/` directory, installs Node 24.x and locked dependencies, runs Jest and TypeScript, and runs the production build with the exact command and environment from the pinned `taxi/vercel.json`.
+- It retains raw logs, exit codes, before/after git status, build file hashes and the generated build directory as a 30-day Actions artifact. It does not change `main`, application source, or invoke shared-backend E2E tests.
 
-After committing the workflow, GitHub reports the workflow definition as active (workflow ID `442853665`), but the commit has **zero associated push runs**, and the branch's Actions run listing is empty. The available GitHub connection exposes read operations for workflow runs and rerun operations for existing runs, but no workflow-dispatch or repository-dispatch action. The local execution container still cannot reach GitHub over DNS. Therefore there is currently no supported way through the available execution interfaces to start this newly prepared workflow.
+Initial workflow runs #1–#3 failed before creating a job because the evidence-directory expression was invalid at job scope. The path was corrected. Run #4 created the job and successfully installed dependencies and ran Jest/TypeScript, but its first production-build attempt used default GitHub `CI=true`; the build treated existing Browserslist/Sass warnings as errors. The workflow was then aligned with the actual Vercel build command. Run #5 completed successfully; details are in section 9.
 
-**A2 remains OPEN.** The workflow is prepared but has not run; no tests, typecheck or build are claimed from it. To start it without changing `main` or opening a PR, a push to `audit/frontend-inventory` from an authenticated Git client with Actions-triggering credentials is required (or an authorized manual workflow dispatch once the workflow is available on the default branch). Once it runs, inspect the run and artifact before changing A2 status.
+
+
+## 9. A2 completed — exact pinned-source execution evidence (2026-12-06)
+
+### Run identity and environment
+
+- GitHub Actions run: **#5**, run ID `47634795785`.
+- Workflow job: `A2 on pinned source SHA`, job ID `146035324490`.
+- Workflow commit: `24b4df318d0df5ead887dbfc5b82624d16980149`.
+- Source target SHA: `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`.
+- Checked-out SHA recorded by the runner: exactly `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`.
+- OS: Linux / GitHub-hosted `ubuntu-latest`.
+- Node.js: `v24.22.3`.
+- npm: `11.19.1`.
+- `npm ci`: success; 2,037 packages added, 2,040 audited.
+
+### Check results
+
+| Check | Exact command | Exit code | Result |
+|---|---|---:|---|
+| Jest/unit | `npm run test:nix -- --runInBand` | 0 | **PASS** — 51 suites, 412 tests |
+| TypeScript | `npx --no-install tsc --noEmit` | 0 | **PASS** |
+| Production build | `GENERATE_SOURCEMAP=false WEBPACK_SKIP_MINIFY=true WEBPACK_MINIFY_PARALLEL=2 CI=false npm run build` | 0 | **PASS** — build folder ready to deploy |
+
+The TypeScript command is direct because the pinned package has no `typecheck` script. The production command matches the build command in the pinned `taxi/vercel.json`. The build completed with warnings, including stale Browserslist data and Sass legacy API / `@import` / deprecated color-function warnings. The same build under default GitHub `CI=true` failed because the build treats warnings as errors; that is not the configured Vercel production command. The Vercel-configured command with `CI=false` passed.
+
+### Dependency audit observation
+
+The `npm ci` output reports **175 vulnerabilities** in the installed dependency tree: 7 low, 109 moderate, 49 high and 10 critical. Installation itself succeeded. This is a supply-chain/security observation for reconciliation with the existing dependency audit (Stage 28); it does not change FRP identities or priorities by itself. No automatic `npm audit fix` was run.
+
+### Working-tree side effects
+
+- Before install/build: source checkout was clean.
+- After install/build: 100 tracked entries differed — 99 under the committed local dependency tree `taxi/lib/react-dev-utils/node_modules` (85 modified, 10 deleted, 5 type changes) and `taxi/src/version.json` (modified).
+- The root package declares `react-dev-utils` as a local file dependency (`./lib/react-dev-utils`). `npm ci` modified tracked files within that vendored dependency tree; the build lifecycle also changed the tracked version file.
+- The runner checkout was disposable and was not committed. The audit branch's application source was not modified by the run. These side effects are preserved in `git-status-after.txt` in the evidence artifact and should be considered when designing a clean local/CI execution process.
+
+### Artifact and hashes
+
+- Actions artifact: `audit-a2-pinned-47634795785-1`.
+- Artifact ID: `15980814208`.
+- Size: 23,514,564 bytes.
+- GitHub artifact SHA-256 digest: `fd22f06c9ae193a6b4b1558d7821449fa579daca1288cfc9769bceb9c39cc627`.
+- Artifact contains raw `npm ci`, Jest, TypeScript and production-build logs; all three exit-code files; environment identity; before/after git status; 495 per-file build hashes; and the generated `source/taxi/build/` tree.
+- Build-hash manifest SHA-256: `e7db4090ca5178a9e0d6a64130646e5ef451034fa26d92df1b3ef32be8a9eef0`.
+- Artifact retention expiry reported by GitHub: 2027-01-05.
+
+**A2 status: COMPLETE.** The three required checks ran against the exact pinned source SHA and their raw evidence is retained. The 175 dependency vulnerabilities and warning-only build output remain findings to address in the relevant audit work; they do not invalidate the successful configured production build.
