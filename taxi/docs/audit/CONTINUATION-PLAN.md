@@ -93,7 +93,11 @@ The initial inventory counted 626 source files, 51 source test files and 12 Play
 
 ## First concrete action
 
-Start with Work package A, item 1: resolve the exact current `main` SHA and compare it to the pinned audit baseline. If it has moved, do not silently mix evidence; either audit the pinned baseline first or create a separately identified delta review for the new SHA. Then execute Jest, TypeScript and production build against the declared SHA before proceeding to tenant-dependent checks.
+**Updated 2026-12-06:** Work package A1 and A2 are complete against the pinned source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. A2 evidence is recorded in [the current execution checkpoint](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#9-a2-completed--exact-pinned-source-execution-evidence-2026-12-06).
+
+The next planned item is A3: Playwright against the explicitly selected test tenant. The repository E2E README documents the `gruzvill` tenant and shared test accounts, but the exact backend version and current authorization to use those live shared accounts have not been confirmed for a new run. Do not start A3 until those are pinned and the shared-backend queue is clear. No E2E run was started in this checkpoint.
+
+A4 has a partial source/config and historical-log review; run #178's seven-day artifact is expired and cannot be inspected. See [Playwright artifact privacy/retention review](./FRONTEND-TRACK1-PLAYWRIGHT-ARTIFACT-RETENTION-REVIEW.md). A5 and A6 remain open.
 
 ## Explicit limitations
 
@@ -260,3 +264,17 @@ Perform an ownership and source-location verification pass before implementation
 5. Do not implement fixes, change FRP priorities, estimate hours, run tests or infer pilot readiness. Start implementation only after the user explicitly authorizes it.
 
 Verify the current branch HEAD before Stage 58; do not assume this checkpoint remains current if another writer has committed.
+
+
+## Work package A execution update — 2026-12-06
+
+| Item | Current state | Evidence / blocker |
+|---|---|---|
+| A1 — pin source baseline | COMPLETE | `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; no source drift from the audit baseline. |
+| A2 — Jest, TypeScript, production build | COMPLETE | Exact-SHA Actions run #5; Jest 51 suites / 412 tests passed, `tsc --noEmit` passed, and the Vercel-configured production build passed. Raw evidence and build hashes retained in artifact `audit-a2-pinned-47634795785-1`. |
+| A3 — selected-tenant Playwright | NOT STARTED | E2E README documents gruzvill and shared accounts, but the exact backend version and explicit current authorization/scope for a new live run are not pinned. Do not run against shared live backend until resolved. |
+| A4 — trace/report privacy and retention | PARTIAL / OPEN | Pinned config and run #178 logs reviewed. Other scenario traces are documented as containing session tokens; run #178 uploaded 34 files but its seven-day artifact has expired, so binary contents and ACLs could not be inspected. |
+| A5 — close identified test gaps | OPEN | Requires explicit test additions/identification and execution evidence; do not change application code on audit branch. |
+| A6 — no-retry stability | OPEN | Requires deterministic isolation and coordination with the shared backend; run #178 had two flaky retries. |
+
+A2's initial build with default GitHub `CI=true` failed on warning-as-error behavior. The successful retry used the exact build command from pinned `taxi/vercel.json` with `CI=false`; build completed with warnings. The `npm ci` audit summary reported 175 vulnerabilities (7 low, 109 moderate, 49 high, 10 critical); this is a dependency-audit observation for Stage 28, not a reason to rewrite lockfiles in the audit branch.
