@@ -107,14 +107,13 @@ The following reports supplement the numbered stages and existing matrix rows. T
 
 ## G. Current execution-evidence checkpoint — 2026-12-06
 
-- Audit branch HEAD at the start of this checkpoint: `ccb110c1cac2ce5529f1b958b0bc88ea8ea37f60`; pinned `main` remains `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. The audit branch is 188 commits ahead and 0 behind.
-- No GitHub Actions run was returned for the exact audit HEAD for either `push` or `pull_request`.
-- The repository has a Playwright E2E workflow and a manual isolated trip-finish workflow; neither is a dedicated Jest/TypeScript/production-build workflow. The E2E workflows use shared live backend accounts and are not substitutes for frontend-only checks.
-- The pinned package scripts define Jest and production build commands but no `typecheck` script. The build lifecycle writes `buildTimestamp` into tracked `src/version.json`; clean-tree effects must be recorded during any future build.
-- GitHub reports a successful Vercel status context for the audit HEAD (`Deployment has completed`, 2026-12-06 09:17:49 UTC). Vercel build logs, generated files, deployed bundle and effective headers were not independently inspected because connected team access could not retrieve the deployment.
-- **A1 complete:** exact `main` SHA verified against the pinned baseline. **A2–A6 open:** no Jest, TypeScript, production build, selected-tenant E2E, artifact review or no-retry stability execution is claimed by this checkpoint.
+- Pinned `main` remains `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. The isolated audit workflow checks out that exact SHA into a separate workspace; it does not test the documentation commits on the audit branch.
+- The pinned package requires Node `24.x`, defines Jest and production-build scripts, and has no `typecheck` script. The build lifecycle writes tracked `src/version.json`; the local file dependency `./lib/react-dev-utils` also contains tracked nested `node_modules` files that were changed by `npm ci` in the disposable runner.
+- The Vercel status context on the audit documentation HEAD remains a separate deployment status only. Vercel build logs, deployed bundle and effective response headers have not been independently inspected.
+- **A1 complete:** pinned `main` SHA verified. **A2 complete:** exact-SHA Actions run #5 reports Jest 51/51 suites and 412/412 tests passed, `tsc --noEmit` exit 0, and the Vercel-configured production build exit 0 on Node `v24.22.3`. Raw logs, 495 build-file hashes, generated build tree and working-tree side effects are retained in artifact `audit-a2-pinned-47634795785-1`.
+- **A3–A6 remain open:** selected-tenant Playwright, trace/report inspection, test-gap closure and no-retry stability pass are not claimed. Shared live-backend E2E workflows were not triggered.
 
-Detailed record: [FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md).
+Detailed record: [FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#9-a2-completed--exact-pinned-source-execution-evidence-2026-12-06).
 
 
 
@@ -130,7 +129,7 @@ A local execution attempt was made against the exact pinned source commit `8cd07
 
 No command exit codes, test counts, build outputs or artifact hashes are claimed. No application files were changed and no shared-backend E2E workflow was triggered.
 
-**A2 remains OPEN.** Exact blocker: a runner with repository access or a prepared checkout of the pinned SHA, Node.js 24.x, and the project's pinned dependencies/lockfile. Detailed attempt and command/environment evidence: [current baseline and execution-evidence checkpoint](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#6-a2-execution-attempt--local-runner-unavailable-2026-12-06).
+**This local attempt did not execute the checks; it was superseded by the successful exact-SHA GitHub Actions run recorded in section 9 of the execution checkpoint. A2 is now COMPLETE.** The local-container limitation remains a historical note only.
 
 
 ### Historical CI evidence found after the local attempt
@@ -138,6 +137,6 @@ No command exit codes, test counts, build outputs or artifact hashes are claimed
 GitHub Actions run #24 (`Frontend checks`, 2026-11-23) was inspected. It reports Jest 238/238 suites and 1402/1402 tests passed, TypeScript `tsc --noEmit` succeeded, and production build compiled successfully on Node `v24.22.3`. However, its jobs checked out merge SHA `6c7364c8ec836ca99e93d463cc906bc679b31c1f` from PR head `dd34a83ba07f651ba22c829309e0b65cd44cddd8`. That merge SHA is diverged from the pinned baseline (77 ahead, 20 behind). The `frontend-checks.yml` workflow is absent from the pinned baseline tree. These are useful historical results but **do not close A2 for the pinned baseline**. The workflow run has no downloadable artifacts; logs were read directly. Full comparison and job-level results are in section 7 of the linked execution checkpoint.
 
 
-### Exact-SHA runner preparation
+### Exact-SHA runner execution
 
-An isolated workflow `.github/workflows/audit-a2-pinned.yml` was added to `audit/frontend-inventory` in commit `6ea02f76f5811d27258cb472d7d5c1eb5e5ad593`. It targets pinned source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`, installs Node 24.x and locked dependencies, and is configured to run Jest, `tsc --noEmit`, and the production build while retaining logs and build hashes. GitHub reports workflow ID `442853665` as active, but no run was created for the workflow commit; the branch's Actions run list is empty. The available GitHub connection has no workflow-dispatch/repository-dispatch operation, and the local runner cannot resolve GitHub hosts. **A2 remains OPEN; workflow prepared, execution NOT STARTED.** Full details are in section 8 of the execution checkpoint.
+The audit-only workflow `.github/workflows/audit-a2-pinned.yml` (workflow ID `442853665`) was added to `audit/frontend-inventory`. It was corrected to use the workspace path and then aligned to the exact production build command in `taxi/vercel.json`. Successful run #5: `47634795785`, job `146035324490`, source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. All three A2 checks passed; artifact `audit-a2-pinned-47634795785-1` retains logs, exit codes, build tree and hashes. **A2 COMPLETE.** Full details are in section 9 of the execution checkpoint.
