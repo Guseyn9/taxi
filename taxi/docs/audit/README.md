@@ -193,3 +193,9 @@ File counts are inventory metrics, not quality or test-coverage metrics. Presenc
 
 
 - Stage 42: traced the frontend `/location` request, separate car/driver activation, `/drive/now` and `/drive` calls, driver snapshot fields (`c_latitude`, `c_longitude`, `l_datetime`), coordinate consumers and emulator/E2E evidence. Confirmed that ready-order discovery is performed without coordinates in the request and repository documentation says backend order availability can depend on the previously registered driver location. The timestamp is parsed but not used for frontend freshness checks. PHP/backend implementation, persistence, identity binding, freshness/expiry and dispatch SQL are absent from this repository and remain unverified. No application source changed and no tests/API calls were executed.
+
+## Track 1 revalidation reports
+
+- Track 1 browser-delivery source revalidation: [FRONTEND-TRACK1-BROWSER-DELIVERY-SOURCE-REVALIDATION.md](./FRONTEND-TRACK1-BROWSER-DELIVERY-SOURCE-REVALIDATION.md) — FRP-104…110; analytics guard, service-worker cleanup and repository delivery configuration.
+- Track 1 public-artifact/CI/metadata revalidation: [FRONTEND-TRACK1-PUBLIC-ARTIFACTS-CI-AND-METADATA-REVALIDATION.md](./FRONTEND-TRACK1-PUBLIC-ARTIFACTS-CI-AND-METADATA-REVALIDATION.md) — FRP-113…118, 125…127, 139…140; partial CI trace mitigation, public build artifacts, routing fixtures, release metadata and documentation.
+- [FRONTEND-CLOSURE-MATRIX.md](./FRONTEND-CLOSURE-MATRIX.md) includes a Track 1 source-revalidation addendum; the original Stage 01–50 findings and baseline remain intact.
