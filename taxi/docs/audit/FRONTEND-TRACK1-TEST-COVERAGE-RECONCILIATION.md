@@ -61,3 +61,10 @@ No priorities or FRP identities are changed by this reconciliation.
 - No implementation owner is inferred or assigned.
 
 Continue Track 1 by reconciling the remaining source findings and their evidence boundaries, then complete the frontend-only security/public-surface and browser-delivery review. Keep backend and deployment claims explicitly deferred to their own audit tracks.
+
+
+## 6. Execution-evidence addendum — 2026-12-06
+
+Sections 3–5 above are the original source-coverage reconciliation checkpoint. Their statements that pinned-baseline Jest, TypeScript and production build had not been rerun are superseded by the successful exact-SHA execution in [the current baseline/execution checkpoint](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#9-a2-completed--exact-pinned-source-execution-evidence-2026-12-06): Jest 51 suites / 412 tests passed, `tsc --noEmit` exit 0, and the Vercel-configured production build exit 0 on `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`.
+
+The source-coverage conclusions in this report remain unchanged: passing the existing suite does not close the feature-level gaps identified here or in the A5 test-gap matrix. New regression tests remain to be implemented and executed on an approved implementation branch.
