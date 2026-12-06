@@ -131,3 +131,8 @@ A local execution attempt was made against the exact pinned source commit `8cd07
 No command exit codes, test counts, build outputs or artifact hashes are claimed. No application files were changed and no shared-backend E2E workflow was triggered.
 
 **A2 remains OPEN.** Exact blocker: a runner with repository access or a prepared checkout of the pinned SHA, Node.js 24.x, and the project's pinned dependencies/lockfile. Detailed attempt and command/environment evidence: [current baseline and execution-evidence checkpoint](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#6-a2-execution-attempt--local-runner-unavailable-2026-12-06).
+
+
+### Historical CI evidence found after the local attempt
+
+GitHub Actions run #24 (`Frontend checks`, 2026-11-23) was inspected. It reports Jest 238/238 suites and 1402/1402 tests passed, TypeScript `tsc --noEmit` succeeded, and production build compiled successfully on Node `v24.22.3`. However, its jobs checked out merge SHA `6c7364c8ec836ca99e93d463cc906bc679b31c1f` from PR head `dd34a83ba07f651ba22c829309e0b65cd44cddd8`. That merge SHA is diverged from the pinned baseline (77 ahead, 20 behind). The `frontend-checks.yml` workflow is absent from the pinned baseline tree. These are useful historical results but **do not close A2 for the pinned baseline**. The workflow run has no downloadable artifacts; logs were read directly. Full comparison and job-level results are in section 7 of the linked execution checkpoint.
