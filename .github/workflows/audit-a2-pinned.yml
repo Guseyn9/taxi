@@ -1,0 +1,96 @@
+name: Audit A2 — pinned frontend checks
+
+on:
+  push:
+    branches:
+      - audit/frontend-inventory
+    paths:
+      - .github/workflows/audit-a2-pinned.yml
+
+permissions:
+  contents: read
+
+jobs:
+  a2-pinned:
+    name: A2 on pinned source SHA
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TARGET_SHA: 8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf
+      EVIDENCE_DIR: ${{ runner.temp }}/a2-evidence
+    steps:
+      - name: Prepare evidence directory
+        run: mkdir -p "${EVIDENCE_DIR}"
+
+      - name: Checkout exact source baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          path: source
+          fetch-depth: 1
+
+      - name: Set up declared Node major
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: source/taxi/package-lock.json
+
+      - name: Record source and runtime identity
+        run: |
+          {
+            echo "TARGET_SHA=${TARGET_SHA}"
+            echo "CHECKED_OUT_SHA=$(git -C source rev-parse HEAD)"
+            echo "NODE=$(node --version)"
+            echo "NPM=$(npm --version)"
+            echo "RUN_ID=${GITHUB_RUN_ID}"
+            echo "RUN_ATTEMPT=${GITHUB_RUN_ATTEMPT}"
+            echo "RUNNER_OS=${RUNNER_OS}"
+          } | tee "${EVIDENCE_DIR}/environment.txt"
+          git -C source status --short | tee "${EVIDENCE_DIR}/git-status-before.txt"
+
+      - name: Install locked dependencies
+        working-directory: source/taxi
+        run: |
+          set -o pipefail
+          npm ci 2>&1 | tee "${EVIDENCE_DIR}/npm-ci.log"
+
+      - name: Run Jest, TypeScript and production build
+        shell: bash
+        run: |
+          set +e
+          cd source/taxi
+          run_check() {
+            name="$1"
+            shift
+            echo "===== ${name} ====="
+            "$@" 2>&1 | tee "${EVIDENCE_DIR}/${name}.log"
+            rc=${PIPESTATUS[0]}
+            echo "${rc}" > "${EVIDENCE_DIR}/${name}.exit-code"
+            echo "${name}_EXIT_CODE=${rc}" | tee -a "${EVIDENCE_DIR}/summary.txt"
+          }
+          run_check jest npm run test:nix -- --runInBand
+          run_check typescript npx --no-install tsc --noEmit
+          run_check production-build npm run build:nix
+          git -C .. status --short | tee "${EVIDENCE_DIR}/git-status-after.txt"
+          if [ -d build ]; then
+            find build -type f -print0 | sort -z | xargs -0 -r sha256sum > "${EVIDENCE_DIR}/build-files.sha256"
+            sha256sum "${EVIDENCE_DIR}/build-files.sha256" > "${EVIDENCE_DIR}/build-manifest.sha256"
+          fi
+          failed=0
+          for name in jest typescript production-build; do
+            rc=$(cat "${EVIDENCE_DIR}/${name}.exit-code" 2>/dev/null)
+            if [ "${rc}" != "0" ]; then failed=1; fi
+          done
+          exit "${failed}"
+
+      - name: Upload raw logs, exit codes and build hashes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-a2-pinned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/a2-evidence/
+            source/taxi/build/
+          if-no-files-found: warn
+          retention-days: 30
