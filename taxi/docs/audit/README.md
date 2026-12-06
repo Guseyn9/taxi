@@ -1,5 +1,11 @@
 # Frontend audit
 
+## Mandatory starting reference — read before every work session
+
+**Before starting or continuing any work on Frontend problem classification, read [FRONTEND-CLASSIFICATION-TASK.md](./FRONTEND-CLASSIFICATION-TASK.md) in full.** It is the controlling task specification for the classification work. First reconcile its instructions with the current repository state and completed stages; do not restart completed work, repeat the original 50-stage audit, or begin new defect discovery unless the user explicitly changes the task or a concrete contradiction requires investigation.
+
+The task specification defines the goal and constraints. The latest completed stage report and current branch history establish the actual point of continuation.
+
 ## Scope and working rules
 
 - Repository: `Guseyn9/taxi`
