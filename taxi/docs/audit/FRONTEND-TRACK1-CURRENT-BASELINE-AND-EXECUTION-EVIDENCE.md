@@ -70,3 +70,40 @@ The connected Vercel access could not retrieve the deployment details/logs for t
 - Preserve the separate frontend, backend and integration closure rules.
 
 **Conclusion:** Work-package A1 is current and verified. A2–A6 remain open; no execution result is claimed by this checkpoint.
+
+
+## 6. A2 execution attempt — local runner unavailable (2026-12-06)
+
+A follow-up attempt was made to execute A2 outside GitHub Actions, using the exact pinned source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`.
+
+### Source retrieval
+
+- GitHub API access succeeded for the exact commit and its recursive tree; the commit resolves to tree `d3431925a3de3f1bdddbdc3e63936c552ebfa563`.
+- The pinned `taxi/package.json` was fetched and inspected.
+- Attempted to download the exact commit archive from GitHub codeload using both the container download facility and `curl`.
+- The local `curl` attempt failed before HTTP/TLS with: `curl: (6) Could not resolve host: codeload.github.com`.
+- The container download facility could not retrieve the archive because the URL was not accessible to its URL-view gate; opening the codeload URL through the web retrieval path also returned an internal access error.
+- Consequently, the full repository source and lockfile were not materialized in the execution container. GitHub text/API access does not provide a local checkout or a way to run the repository scripts.
+
+### Local runtime
+
+The execution container reports:
+
+| Component | Observed value |
+|---|---|
+| Node.js | `v22.16.0` |
+| npm | `10.9.2` |
+| Git | `2.47.3` |
+| Pinned package engine requirement | `node 24.x` |
+
+The local Node runtime therefore does not satisfy the package's declared engine requirement. No Node 24 runtime or complete source checkout was available in the container.
+
+### A2 result
+
+- Jest: **NOT RUN** — source checkout and dependencies unavailable.
+- TypeScript: **NOT RUN** — source checkout and dependencies unavailable; package has no dedicated `typecheck` script.
+- Production build: **NOT RUN** — source checkout and dependencies unavailable; declared Node engine also mismatches the local runtime.
+- No exit codes, test counts, build artifacts or artifact hashes are claimed.
+- No application files were changed. No E2E workflow was triggered; shared live-backend accounts were not touched.
+
+**Precise blocker:** provide an execution environment with repository access (or a prepared checkout of the exact SHA), Node.js 24.x, and the pinned npm dependencies/lockfile. Once available, run the three commands against that immutable SHA and preserve raw logs plus pre/post working-tree status. This local attempt does not close A2; it narrows the missing dependency to source/dependency availability and a compatible Node runtime.
