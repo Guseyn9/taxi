@@ -116,3 +116,18 @@ The following reports supplement the numbered stages and existing matrix rows. T
 
 Detailed record: [FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md).
 
+
+
+## H. A2 local execution attempt — 2026-12-06
+
+A local execution attempt was made against the exact pinned source commit `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. GitHub API access returned the commit and recursive source tree, but the execution container could not download the repository archive: DNS resolution for `codeload.github.com` failed (`curl: (6) Could not resolve host`). The container runtime is Node `v22.16.0`, while the pinned package declares `node 24.x`; npm is `10.9.2`. The full source checkout and dependencies were therefore unavailable.
+
+| A2 check | Result | Evidence status |
+|---|---|---|
+| Jest/unit | NOT RUN | No local source checkout or installed project dependencies |
+| TypeScript | NOT RUN | No local source checkout/dependencies; no dedicated `typecheck` script in package |
+| Production build | NOT RUN | No local source checkout/dependencies; local Node version does not meet declared engine |
+
+No command exit codes, test counts, build outputs or artifact hashes are claimed. No application files were changed and no shared-backend E2E workflow was triggered.
+
+**A2 remains OPEN.** Exact blocker: a runner with repository access or a prepared checkout of the pinned SHA, Node.js 24.x, and the project's pinned dependencies/lockfile. Detailed attempt and command/environment evidence: [current baseline and execution-evidence checkpoint](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#6-a2-execution-attempt--local-runner-unavailable-2026-12-06).
