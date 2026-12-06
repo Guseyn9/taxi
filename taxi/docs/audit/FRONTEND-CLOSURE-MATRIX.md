@@ -136,3 +136,8 @@ No command exit codes, test counts, build outputs or artifact hashes are claimed
 ### Historical CI evidence found after the local attempt
 
 GitHub Actions run #24 (`Frontend checks`, 2026-11-23) was inspected. It reports Jest 238/238 suites and 1402/1402 tests passed, TypeScript `tsc --noEmit` succeeded, and production build compiled successfully on Node `v24.22.3`. However, its jobs checked out merge SHA `6c7364c8ec836ca99e93d463cc906bc679b31c1f` from PR head `dd34a83ba07f651ba22c829309e0b65cd44cddd8`. That merge SHA is diverged from the pinned baseline (77 ahead, 20 behind). The `frontend-checks.yml` workflow is absent from the pinned baseline tree. These are useful historical results but **do not close A2 for the pinned baseline**. The workflow run has no downloadable artifacts; logs were read directly. Full comparison and job-level results are in section 7 of the linked execution checkpoint.
+
+
+### Exact-SHA runner preparation
+
+An isolated workflow `.github/workflows/audit-a2-pinned.yml` was added to `audit/frontend-inventory` in commit `6ea02f76f5811d27258cb472d7d5c1eb5e5ad593`. It targets pinned source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`, installs Node 24.x and locked dependencies, and is configured to run Jest, `tsc --noEmit`, and the production build while retaining logs and build hashes. GitHub reports workflow ID `442853665` as active, but no run was created for the workflow commit; the branch's Actions run list is empty. The available GitHub connection has no workflow-dispatch/repository-dispatch operation, and the local runner cannot resolve GitHub hosts. **A2 remains OPEN; workflow prepared, execution NOT STARTED.** Full details are in section 8 of the execution checkpoint.
