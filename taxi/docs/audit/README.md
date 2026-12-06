@@ -15,7 +15,7 @@ The task specification defines the goal and constraints. The latest completed st
 - The local QA version described in the 2026-11-03 QA report is treated as unavailable/nonexistent for source comparison; no QA commit or patch was supplied.
 - Experimental branch `review/10-qa-review` is excluded from the evidence base.
 - No application source files are changed by this audit branch.
-- Intermediate findings are committed here as documentation only.
+- Findings and evidence are committed here as documentation. One isolated audit-only workflow, `.github/workflows/audit-a2-pinned.yml`, was added to execute checks against the immutable source baseline; it is not a production or application workflow.
 - No pull request is created until the audit package is complete and explicitly approved.
 
 ## Continuation after stage 50
