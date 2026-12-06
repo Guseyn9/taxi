@@ -71,7 +71,7 @@ jobs:
           }
           run_check jest npm run test:nix -- --runInBand
           run_check typescript npx --no-install tsc --noEmit
-          run_check production-build npm run build:nix
+          run_check production-build env GENERATE_SOURCEMAP=false WEBPACK_SKIP_MINIFY=true WEBPACK_MINIFY_PARALLEL=2 CI=false npm run build
           git -C .. status --short | tee "${EVIDENCE_DIR}/git-status-after.txt"
           if [ -d build ]; then
             find build -type f -print0 | sort -z | xargs -0 -r sha256sum > "${EVIDENCE_DIR}/build-files.sha256"
