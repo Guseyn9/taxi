@@ -70,3 +70,24 @@ The frontend audit is **not closed**. Stages 1–50 are documentation/source-rev
 5. **Deferred tracks:** backend authorization, auth-hash expiry/replay, tenant publishing permissions, location persistence/expiry, fare settlement, lifecycle idempotency and cross-role integration are not closed by frontend source review.
 
 **Closure rule:** close a frontend finding only when a named code commit contains the remediation and the required regression test passes. Track backend and integration dependencies separately. Frontend UI behavior is not proof of server authorization or state correctness. Stage 50 closes only documentation consistency. This matrix is not a pilot go/no-go approval.
+
+
+## E. Track 1 source-revalidation addenda (pinned frontend baseline)
+
+The following source revalidations were performed after the original Stage 01–50 closure matrix. They update the evidence status below without changing the pinned application baseline or claiming remediation.
+
+| FRP | Revalidation result | Current closure status |
+|---|---|---|
+| 104–110 | Browser delivery configuration rechecked. Analytics guard behavior and service-worker deletion scope confirmed; production reachability and effective headers remain unverified. | OPEN / deployment evidence gap |
+| 113 | Partial mitigation found: setup trace/media disabled, setup page-snapshot attachment stripped, and known token-bearing passenger-driver-flow trace disabled. Other projects still retain failure traces; artifacts uploaded for seven days. | OPEN; inspect remaining traces, sanitization and access |
+| 114 | Public-folder build copy and internal reports/development files reconfirmed. | OPEN; inspect generated/deployed artifact and enforce allowlist |
+| 115 | Agadir JSON graph is loaded by the route path; OSM loader exists but call-site and external consumer absence are not fully proven. | OPEN; performance and OSM consumer check |
+| 116–118 | Leaflet package/CDN CSS version skew, generic manifest identity and stale WhatsApp constants reconfirmed. No active WhatsApp request path established. | OPEN; separate hygiene/configuration items |
+| 125 | General .env ignore rule absent; no .env or .env.* file found in the pinned Git tree. | OPEN preventive-control gap; no current tracked env file established |
+| 126–127 | App/version metadata conflicts and tracked version timestamp mutation reconfirmed. | OPEN; authoritative metadata and clean-build evidence needed |
+| 139 | Custom UI CSS and empty JS stub exist; full repository/external consumer check remains incomplete. | OPEN candidate; do not remove before reference check |
+| 140 | Public setup README says Node up to 14; package engine declares Node 24.x. | OPEN documentation mismatch |
+
+Detailed evidence: [Track 1 public artifacts, CI traces and release metadata revalidation](./FRONTEND-TRACK1-PUBLIC-ARTIFACTS-CI-AND-METADATA-REVALIDATION.md) and [Track 1 browser delivery revalidation](./FRONTEND-TRACK1-BROWSER-DELIVERY-SOURCE-REVALIDATION.md).
+
+These are source-revalidation results, not fixes. No FRP IDs were added, removed or renumbered; no priority was changed; no application source, CI or deployment configuration was modified. Effective production headers, deployed bundle contents, secret rotation and CI artifact access remain external evidence gates.
