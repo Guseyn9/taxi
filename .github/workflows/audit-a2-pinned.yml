@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 45
     env:
       TARGET_SHA: 8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf
-      EVIDENCE_DIR: ${{ runner.temp }}/a2-evidence
+      EVIDENCE_DIR: ${{ github.workspace }}/a2-evidence
     steps:
       - name: Prepare evidence directory
         run: mkdir -p "${EVIDENCE_DIR}"
@@ -90,7 +90,7 @@ jobs:
         with:
           name: audit-a2-pinned-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/a2-evidence/
+            ${{ github.workspace }}/a2-evidence/
             source/taxi/build/
           if-no-files-found: warn
           retention-days: 30
