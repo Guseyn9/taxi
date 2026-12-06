@@ -107,3 +107,27 @@ The local Node runtime therefore does not satisfy the package's declared engine 
 - No application files were changed. No E2E workflow was triggered; shared live-backend accounts were not touched.
 
 **Precise blocker:** provide an execution environment with repository access (or a prepared checkout of the exact SHA), Node.js 24.x, and the pinned npm dependencies/lockfile. Once available, run the three commands against that immutable SHA and preserve raw logs plus pre/post working-tree status. This local attempt does not close A2; it narrows the missing dependency to source/dependency availability and a compatible Node runtime.
+
+
+## 7. Historical frontend-checks run inspected — not baseline evidence
+
+A further check located and inspected GitHub Actions run **#24** (Frontend checks, run ID `45151487922`, 2026-11-23). This run was not attached to the pinned baseline SHA.
+
+- PR head SHA: `dd34a83ba07f651ba22c829309e0b65cd44cddd8`.
+- The jobs checked out the PR merge commit: `6c7364c8ec836ca99e93d463cc906bc679b31c1f`.
+- The merge commit is **diverged** from the pinned baseline `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf` (77 commits ahead, 20 behind; merge base `1d4065058c90e9ad39dfb301bc3affc3da8847a5`). It is not a valid substitute for an exact-baseline run.
+- The `frontend-checks.yml` workflow was added on that later PR line; it is absent from the pinned baseline tree. The workflow run's successful status therefore does not establish that the same runner is available on the pinned `main` baseline.
+
+The job logs provide the following historical results:
+
+| Check | Job | Historical result |
+|---|---|---|
+| Jest/unit | Frontend unit | `238 passed, 238 total`; `1402 passed, 1402 total` |
+| TypeScript | Frontend typecheck | `npm run typecheck` → `tsc --noEmit`; job succeeded |
+| Production build | Frontend build | `Compiled successfully`; five Webpack compilation completions; job succeeded |
+| Runtime | All three jobs | Node `v24.22.3` |
+| Dependency install/audit | All three jobs | `npm ci` succeeded; log reports `found 0 vulnerabilities` |
+
+The run had no downloadable Actions artifacts. The logs were inspected directly. The successful job summaries and log lines are historical execution evidence only; they do not close A2 for `8cd07c9...`.
+
+This discovery refines, but does not remove, the A2 blocker: the project has demonstrated a working Node 24 CI configuration on a later, divergent PR merge. That workflow and run are not present on the pinned baseline. A fresh run against the exact pinned SHA still requires a runner path that checks out that SHA, or a prepared exact-SHA checkout in an environment with Node 24.x and dependencies.
