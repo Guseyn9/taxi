@@ -104,6 +104,7 @@ The following reports supplement the numbered stages and existing matrix rows. T
 | [Upload, account-scope and recovery revalidation](./FRONTEND-TRACK1-UPLOAD-ACCOUNT-AND-RECOVERY-REVALIDATION.md) | FRP-097 and related registration/profile/logout recovery observations | Frontend upload/retry/cleanup paths are source-confirmed; file ACL, cross-account authorization, server cleanup and token revocation remain backend evidence gaps. |
 | [Security source revalidation](./FRONTEND-TRACK1-SECURITY-SOURCE-REVALIDATION.md) | Stages 44–45 and Sandbox | Pricing `eval`, tenant/config and HTML trust-boundary source paths remain open. No exploitability or tenant publisher authority is inferred. |
 | [Test-coverage reconciliation](./FRONTEND-TRACK1-TEST-COVERAGE-RECONCILIATION.md) | Stages 15, 16, 43–45 | Selected coverage statements reconciled against the pinned source tree; test presence is not execution evidence. Current-baseline Jest, TypeScript and build remain open. |
+| [Playwright artifact privacy/retention review](./FRONTEND-TRACK1-PLAYWRIGHT-ARTIFACT-RETENTION-REVIEW.md) | Work package A4; pinned Playwright config and E2E run #178 | Source config and historical logs reviewed; token-bearing traces are explicitly acknowledged for scenario projects other than TEST-E2E-009. Run #178's 7-day artifact has expired, so binary trace/report review and ACL verification remain open. |
 
 ## G. Current execution-evidence checkpoint — 2026-12-06
 
@@ -111,7 +112,7 @@ The following reports supplement the numbered stages and existing matrix rows. T
 - The pinned package requires Node `24.x`, defines Jest and production-build scripts, and has no `typecheck` script. The build lifecycle writes tracked `src/version.json`; the local file dependency `./lib/react-dev-utils` also contains tracked nested `node_modules` files that were changed by `npm ci` in the disposable runner.
 - The Vercel status context on the audit documentation HEAD remains a separate deployment status only. Vercel build logs, deployed bundle and effective response headers have not been independently inspected.
 - **A1 complete:** pinned `main` SHA verified. **A2 complete:** exact-SHA Actions run #5 reports Jest 51/51 suites and 412/412 tests passed, `tsc --noEmit` exit 0, and the Vercel-configured production build exit 0 on Node `v24.22.3`. Raw logs, 495 build-file hashes, generated build tree and working-tree side effects are retained in artifact `audit-a2-pinned-47634795785-1`.
-- **A3–A6 remain open:** selected-tenant Playwright, trace/report inspection, test-gap closure and no-retry stability pass are not claimed. Shared live-backend E2E workflows were not triggered.
+- **A3–A6 remain open:** A3 has not been run because the exact backend version and authorized tenant/account scope are not pinned; A4 is partially reviewed (source/config and run #178 logs), but its 7-day artifact expired before binary inspection; A5 test-gap closure and A6 no-retry stability pass are not claimed. Shared live-backend E2E workflows were not triggered.
 
 Detailed record: [FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#9-a2-completed--exact-pinned-source-execution-evidence-2026-12-06).
 
