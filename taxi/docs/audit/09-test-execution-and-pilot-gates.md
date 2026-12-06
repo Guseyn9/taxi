@@ -186,3 +186,41 @@ This evidence is **not equivalent** to the selected-main evidence in this audit:
 6. **Pricing and Offer semantics:** PAY-02/06/07 and INT-03/04 require an agreed canonical payload, monetary units/currency, price/ETA authority, and server-side validation. The `gruzvill` observation about `b_cars_count` reinforces that frontend classification cannot rely on an unverified field contract.
 
 No QA registry status was automatically copied into this audit as a verified closure. Each item requires confirmation against the selected commit and the target pilot tenant before it can be closed here.
+
+
+## 10. Exact-baseline rerun and subsequent A4/A5 reconciliation — 2026-12-06
+
+The earlier statements in sections 2, 5 and 7 that current-main Jest/TypeScript/build had not been rerun are historical checkpoint statements and are superseded by the exact-SHA run below.
+
+### A2 — exact pinned-source execution
+
+GitHub Actions run #5 (`47634795785`) checked out exactly `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`, using Node `v24.22.3` and npm `11.19.1`:
+
+- Jest: 51 suites / 412 tests passed, exit 0.
+- TypeScript: `npx --no-install tsc --noEmit`, exit 0.
+- Production build: the exact Vercel-configured command with `GENERATE_SOURCEMAP=false WEBPACK_SKIP_MINIFY=true WEBPACK_MINIFY_PARALLEL=2 CI=false`, exit 0. The build folder was produced with Sass/Browserslist warnings.
+- `npm ci` reported 175 vulnerabilities: 7 low, 109 moderate, 49 high and 10 critical. No automatic dependency remediation was run.
+- The raw evidence, exit codes, build tree and 495-file SHA-256 manifest are in Actions artifact `audit-a2-pinned-47634795785-1` (artifact ID `15980814208`). The artifact SHA-256 digest is `fd22f06c9ae193a6b4b1558d7821449fa579daca1288cfc9769bceb9c39cc627`.
+
+The build was first tried with default GitHub `CI=true` and failed because warnings were treated as errors. The configured Vercel command sets `CI=false`; rerunning with the pinned `vercel.json` flags passed. This is the relevant production-build result.
+
+### A4 — Playwright artifact review
+
+The source/config review and historical run #178 log review are recorded in [FRONTEND-TRACK1-PLAYWRIGHT-ARTIFACT-RETENTION-REVIEW.md](./FRONTEND-TRACK1-PLAYWRIGHT-ARTIFACT-RETENTION-REVIEW.md). Run #178 was on the exact pinned source SHA, concluded success with 19 passed and 2 flaky retries, and uploaded 34 files. The 7-day artifact is now expired and its binary contents cannot be inspected. The pinned config and README explicitly acknowledge session-token content in traces for scenario projects other than TEST-E2E-009. A4 remains partially reviewed/open.
+
+### A5 — test-gap identification
+
+[FRONTEND-TRACK1-A5-TEST-GAP-MATRIX.md](./FRONTEND-TRACK1-A5-TEST-GAP-MATRIX.md) maps eight target areas to the pinned 51-file Jest and 12-spec Playwright inventory: Chat WebSocket, Rating payload/error/retry/readback, waiting-time/price business errors, candidate fallback, passenger completion, simultaneous terminal commands, two-context role synchronization, and reload/account-switch recovery. Identification is complete; adding/executing the missing regression tests remains implementation work and must occur on an approved implementation branch, not this audit branch.
+
+### Current Work package A status
+
+| Item | Status |
+|---|---|
+| A1 — pin exact source SHA | COMPLETE |
+| A2 — Jest, TypeScript, production build | COMPLETE |
+| A3 — selected-tenant Playwright | NOT STARTED; exact backend version and current authorized account scope are not pinned |
+| A4 — trace/report inspection | PARTIAL / OPEN; binary artifact expired |
+| A5 — test-gap mapping | IDENTIFICATION COMPLETE; implementation/execution OPEN |
+| A6 — no-retry stability pass | OPEN; requires deterministic isolation and shared-backend coordination |
+
+No new live E2E run was triggered during this update.
