@@ -50,8 +50,6 @@ Where the source report or current retrieval only identifies a broad report/scre
 | FE-CH-010 | FRP-031 | `taxi/src/components/modals/CancelModal.tsx:72–121` and overlay close handler around line 130; in-flight cancellation and independent close action verified | Exact file and relevant regions verified |
 | FE-CH-011 | FRP-033 | `taxi/src/components/modals/RatingModal.tsx:90–127`: `setOrderRating` starts with catch-only handling and modal closes immediately | Exact file and relevant sequence verified |
 
-FE-CH-007 (FRP-026) is not included in the verified tranche: its child ticket cites two source reports and needs a dedicated source-path/symbol check before recording a precise location.
-
 ### Additional verified source locations — FE-CH-012…019
 
 | Child ticket | FRP | Pinned source location verified | Location result |
@@ -92,7 +90,7 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-007 and FE-CH-012…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-020…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
