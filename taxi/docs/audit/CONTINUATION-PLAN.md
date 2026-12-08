@@ -282,7 +282,7 @@ A2's initial build with default GitHub `CI=true` failed on warning-as-error beha
 
 ## Stage 58 continuation checkpoint — 2026-12-08
 
-Stage 58 has started. The recursive repository tree at the checked audit HEAD contains no `CODEOWNERS`, `OWNERS`, `MAINTAINERS` or contributor ownership manifest; the repository does not expose an implementation-team roster in the inspected files. Named implementation owners therefore remain unassigned. Sixty-three child-ticket locations have been reviewed against the pinned source SHA; 57 have exact source regions and FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027 remain partial. FE-CH-064…084 are not yet verified. No application source, tests, CI or deployment files were changed. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md).
+Stage 58 has started. The recursive repository tree at the checked audit HEAD contains no `CODEOWNERS`, `OWNERS`, `MAINTAINERS` or contributor ownership manifest; the repository does not expose an implementation-team roster in the inspected files. Named implementation owners therefore remain unassigned. All 84 child-ticket source locations have been reviewed against the pinned source SHA; 78 have exact source regions and six remain partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027). Test-path cross-check and owner assignment remain open. No application source, tests, CI or deployment files were changed. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md).
 
 ### Next step — continue Stage 58
 
