@@ -233,7 +233,7 @@ The additional locations above were fetched from the exact baseline commit SHA. 
 
 A Git tree comparison was performed after the Stage 58 documentation updates:
 
-- Audit branch HEAD: `eb48f028382c40df49172c97cdad646f7fe50f01`; root tree `19cae924f90af61bb7407e117951ebc95a6f48f8`.
+- Audit branch HEAD before this evidence-note update: `b01df7915207a6e52e4be19a2cb84623ddcd7647`; root tree `5ebceda462c6319f150568e87de550048edd520a`.
 - Pinned `main` HEAD: `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; root tree `d3431925a3de3f1bdddbdc3e63936c552ebfa563`.
 - Changed blob paths: 77 total — 76 under `taxi/docs/audit/` and one audit-only workflow, `.github/workflows/audit-a2-pinned.yml`.
 - Changed blob paths outside audit documentation and that isolated audit workflow: **0**.
