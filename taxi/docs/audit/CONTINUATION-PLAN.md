@@ -312,3 +312,31 @@ The product owner clarified the first-month operating model. This supersedes bro
 7. Emulator/test controls are NO-GO only if they can mutate or disrupt the live pilot environment. A public artifact, trace, key or credential is not by itself proof of a pilot blocker; establish its capability and live reachability.
 
 The minimum pilot-critical path remains Standard, Voting and Offer order creation, visibility, selection, acceptance, confirmation and authoritative vehicle assignment through physical pickup. No application source or tests were changed by this documentation policy update.
+
+## Stage 60 continuation checkpoint — first-order verification and driver trust
+
+The product owner identified fake customer orders as a direct threat to driver trust. The risk is mode-independent in business impact but has three distinct manifestations: false acceptances in Standard, wasted evaluation/quoting in Offer, and competition against fictitious demand in Voting. All three modes remain enabled in the pilot, so the anti-fake-demand gate applies to all three.
+
+### Stage 60 — required policy and evidence
+
+Adopt first-order WhatsApp phone verification for new customer accounts:
+
+1. Hold the first order of a new account as unverified.
+2. Do not expose it to drivers, publish it in Standard dispatch, or admit it to Voting or Offer until the account phone number is confirmed with a one-time WhatsApp code.
+3. After successful verification, release the intended order and mark the account phone-verified.
+4. Do not challenge every repeat order by default; subsequent orders from a verified account proceed normally unless a separate abuse signal requires review.
+
+Backend enforcement is mandatory. Frontend-only hiding is not sufficient. Add code expiry, incorrect-attempt and resend limits, account/phone binding, and protection against parallel unverified first orders. Never log the OTP value. Provide an operator-visible way to report and review suspected fake orders. Phone verification reduces low-effort fake demand but does not prove that every later order is genuine.
+
+**Pilot disposition:** NO-GO if an unverified first order can reach any driver-facing list, notification, candidate selection or Offer/Voting path. WhatsApp delivery failure must not silently bypass the hold; define an operator recovery procedure before launch.
+
+### Required work and acceptance evidence
+
+- Backend: persist verification state and enforce it on order publication and every driver-facing/API path.
+- WhatsApp integration: issue, expire, resend and validate one-time codes with bounded attempts.
+- Frontend/client: show a simple pending-verification state and allow code entry without exposing the order prematurely.
+- Tests: verify all three modes are blocked before confirmation; direct API bypass is rejected; successful verification releases only the intended order; repeat orders from a verified account do not require another code under normal conditions; expiry, wrong-code, retry and resend limits work; OTP values never enter logs.
+- Operations: define handling for WhatsApp delivery failure and operator review of suspected fake orders from already-verified accounts.
+
+This is a policy and work-package definition only. Do not claim implementation or test completion until the backend, WhatsApp integration, client and negative-test evidence are inspected. Preserve original FRP IDs, priorities and evidence grades; create or map implementation tickets only after checking the current task register to avoid duplicate work.
+
