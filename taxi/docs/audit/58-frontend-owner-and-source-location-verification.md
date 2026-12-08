@@ -367,3 +367,14 @@ At audit branch HEAD `aa159c51550d9c70f362fc18423ccef93ae56f60`, compared with p
 - Changed paths outside audit documentation and that isolated audit workflow: **0**.
 
 This check includes the Stage 58 all-84 test-path table, the 84 annotations added to Stage 57, the count correction and closure-matrix/plan updates. It confirms that this continuation changed audit documentation only; no application source, test source, package manifest, lockfile, production workflow or deployment configuration was changed. No tests were executed during the continuation.
+
+## 12. Final path-normalization and isolation check — 2026-12-08
+
+After normalizing test references to full repository paths in the Stage 57 child-ticket register and Section 10 above, the audit branch was rechecked at HEAD `82ec53eed86df022b339eeb6d298fc49adaf7984` against `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`:
+
+- 286 commits ahead, 0 behind.
+- 77 changed paths: 76 audit documentation files and the single isolated audit workflow `.github/workflows/audit-a2-pinned.yml`.
+- No changed path outside `taxi/docs/audit/` and that isolated workflow.
+- Stage 57 contains exactly 84 child-ticket test-path annotations; Stage 58 Section 10 contains 84 child-ticket test-path rows. Test references use full repository paths.
+
+No application source or test source was modified. This was a documentation-only continuation; no tests were run.
