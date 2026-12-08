@@ -146,4 +146,18 @@ The audit-only workflow `.github/workflows/audit-a2-pinned.yml` (workflow ID `44
 
 ## I. Stage 58 ownership and source-location verification — 2026-12-08
 
-Stage 58 is in progress. No CODEOWNERS/ownership manifest or implementation-team roster was found, so named owners remain unassigned. All 84 child-ticket source mappings are reconciled and all 84 have a pinned-source test-path disposition (51 Jest files / 12 Playwright specs inventoried). Direct/adjacent coverage and feature-level test gaps are recorded in Stage 58 Section 10. No new tests were executed; existing exact-SHA A2 evidence remains 51 suites / 412 tests passed. The source/test evidence is reconciled into the Stage 57 child-ticket register and closure matrix; only implementation-team ownership evidence remains open. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md). No application source or tests changed.
+Stage 58 evidence pass is complete. No CODEOWNERS/ownership manifest or implementation-team roster was found, so named owners remain unassigned. All 84 child-ticket source mappings and test-path dispositions are reconciled into the Stage 57 register and this matrix. No new tests were executed; exact-SHA A2 evidence remains 51 suites / 412 tests passed. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md).
+
+
+## J. Stage 59 — pilot admission and operational observability
+
+The immediate objective is not to close every FRP before pilot. It is to identify hard blockers, conditional feature gates and residual risks that can be accepted only with an enforceable fallback and occurrence logging. Original FRP priorities are unchanged.
+
+See [Stage 59 — pilot readiness and observability](./59-pilot-readiness-and-observability.md) for:
+- initial NO-GO and CONDITIONAL NO-GO gates for identity, boarding, lifecycle, location, fare, production credentials/emulator isolation, trust boundaries, uploads and deployment;
+- features that may be disabled or operated with a verified fallback;
+- S0–S3 severity and stop/continue response policy;
+- the existing RAW/Flow/Decision/Interface logging capability, local-storage limits and manual export constraints;
+- a minimum event contract and pilot review loop.
+
+**Current decision:** no overall pilot approval is made. Final admission requires the pilot profile and authoritative backend, tenant, deployment and physical-device evidence. Existing frontend logs are local/manual and are not fleet-wide live monitoring.
