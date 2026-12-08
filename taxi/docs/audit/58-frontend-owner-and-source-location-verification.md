@@ -44,12 +44,26 @@ Where the source report or current retrieval only identifies a broad report/scre
 | FE-CH-004 | FRP-018 | `taxi/src/components/modals/ProfileModal.tsx:358–452`: car update/create precedes document upload and later driver-details update; relevant multi-request sequence verified | Exact file and relevant sequence verified |
 | FE-CH-005 | FRP-019 | `taxi/src/components/modals/ProfileModal.tsx:434–445`: upload response adds `dl_id` only when present, without throwing on missing ID | Exact file and relevant lines verified |
 | FE-CH-006 | FRP-024 | `taxi/src/pages/Order/index.tsx:1200–1229`: `onCompleteOrderClick` checks local `driver?.c_started` before calling `driverMapGateway.finish` | Exact file and relevant lines verified |
+| FE-CH-007 | FRP-026 | `taxi/src/components/modals/DriverCancelModal.tsx:41–49`: local cancellation marker is written, the API cancellation is started, and navigation occurs without awaiting completion; `taxi/src/tools/driverSelfCancel.ts:111–121` shows the guarded helper used elsewhere | Exact file and relevant lines verified |
 | FE-CH-008 | FRP-027 | `taxi/src/pages/Driver/Map.tsx:1844–1885`: map Finish path catches to console and proceeds through `finally` to refresh/navigation | Exact file and relevant sequence verified |
 | FE-CH-009 | FRP-030 | `taxi/src/pages/Order/index.tsx:1184–1229` and `taxi/src/pages/Driver/Map.tsx:1844–1885`; Stage 05 also identifies CardModal as a separate lifecycle surface | Two exact caller regions verified; CardModal symbol-level mapping remains to be added |
 | FE-CH-010 | FRP-031 | `taxi/src/components/modals/CancelModal.tsx:72–121` and overlay close handler around line 130; in-flight cancellation and independent close action verified | Exact file and relevant regions verified |
 | FE-CH-011 | FRP-033 | `taxi/src/components/modals/RatingModal.tsx:90–127`: `setOrderRating` starts with catch-only handling and modal closes immediately | Exact file and relevant sequence verified |
 
 FE-CH-007 (FRP-026) is not included in the verified tranche: its child ticket cites two source reports and needs a dedicated source-path/symbol check before recording a precise location.
+
+### Additional verified source locations — FE-CH-012…019
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-012 | FRP-073 | `taxi/src/types/types.ts:81–87` defines the shared booking-driver states; `taxi/src/pages/Driver/Map.tsx:1822–1840` routes Arrived/Started map actions; `taxi/src/tools/driverOffer.ts:1080–1254` classifies Voting/Offer modes | Exact source regions verified; backend transition authority remains external |
+| FE-CH-013 | FRP-076 | `taxi/src/pages/Driver/Map.tsx:1804–1811` handles map transition rejection through the shared helper; `taxi/src/pages/Order/index.tsx:1188–1196` starts the detailed-page transition and refreshes/navigates without a local catch in the inspected handler | Exact source regions verified |
+| FE-CH-014 | FRP-034 | `taxi/src/state/orders/reducer.ts:66–74` writes full order detail; `taxi/src/state/orders/reducer.ts:89–114` merges list projections; `taxi/src/state/orders/selectors.ts:185–200` prefers `value` over `partial` | Exact reducer/selector regions verified |
+| FE-CH-015 | FRP-041 | `taxi/src/tools/driverOffer.ts:635–680` reads/writes passenger confirmed-choice state; `taxi/src/pages/Passenger/VotingForm.tsx:446–558` derives its local selected-driver state; `taxi/src/components/PassengerLiveOrder/index.tsx:69–74` initializes its own selected-driver projection | Exact source regions verified |
+| FE-CH-016 | FRP-042 | `taxi/src/pages/Passenger/VotingForm.tsx:446–558` and `taxi/src/components/PassengerLiveOrder/index.tsx:69–74` are the two selected-driver resolution call sites; `taxi/src/tools/driverOffer.ts:635–680` supplies shared confirmed-choice storage | Exact call sites verified; the semantic difference remains described by Stage 17 |
+| FE-CH-017 | FRP-014 | `taxi/src/state/clientOrder/reducer.ts:33,47,232` initializes/restores/updates persisted phone state; `taxi/src/state/user/sagas.ts:175–185` handles logout and clears order state but does not clear the persisted client-order phone in this sequence | Exact persistence and logout regions verified |
+| FE-CH-018 | FRP-038 | `taxi/src/state/user/sagas.ts:175–185`, `taxi/src/state/user/reducer.ts:58–80`, `taxi/src/state/orders/reducer.ts`, and `taxi/src/state/clientOrder/reducer.ts` are the auth/domain reset boundaries identified by Stages 21/22/39 | Relevant files verified; per-field reset mapping remains partial |
+| FE-CH-019 | FRP-039 | `taxi/src/pages/Passenger/index.tsx`, `taxi/src/components/PassengerLiveOrder/index.tsx`, `taxi/src/components/MiniOrders/index.tsx`, `taxi/src/state/orders/sagas.ts`, and `taxi/src/state/clientOrder/reducer.ts` form the selected/active order restoration path identified by Stage 19/21 | Relevant files verified; exact per-field reload sequence remains partial |
 
 ## 5. Confirmed frontend ownership domains (path-level only)
 
@@ -85,3 +99,8 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 5. Reconcile the completed Stage 58 map into the child-ticket register and closure matrix only after the per-ticket verification is complete.
 
 **Stage 58 is not complete.** This checkpoint records the ownership lookup and first verified location tranche; it does not authorize implementation or imply pilot readiness.
+
+
+### Verification note
+
+The additional locations above were fetched from the exact baseline commit SHA. For FE-CH-018 and FE-CH-019, the report identifies the relevant state-boundary files but does not yet establish every persisted field or every reload transition at symbol-level granularity; those entries remain partial and must not be treated as fully verified.
