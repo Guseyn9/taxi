@@ -297,3 +297,18 @@ The user has confirmed that **Standard, Voting and Offer are all in the first pi
 ### Next step — Stage 60: pin pilot profile and convert conditional gates
 
 Treat Standard, Voting and Offer as confirmed enabled modes; preserve Voting as a critical pre-pickup path. Apply the pickup boundary and cash/oral-settlement policy already recorded in Stage 59. Record remaining enabled features, onboarding model, GPS/dispatch fallback, device-sharing model, and operational owner. Then turn remaining conditional dispositions into NO-GO, PILOT + MONITOR or OUT OF PILOT SCOPE. Obtain backend, tenant, deployed-build and physical-device evidence for the hard gates. Do not start implementing broad backlog items before this admission matrix is agreed; implement the smallest set of changes needed to close NO-GO gates and add monitoring for accepted residual risks.
+
+
+## Pilot admission policy refinement — 2026-12-08
+
+The product owner clarified the first-month operating model. This supersedes broader security/privacy/identity gates elsewhere in this plan for pilot admission:
+
+1. The service allocates demand to an available vehicle. The driver is a functional operator of the vehicle; driver-person matching and checking the driver's legal documents are outside the platform's pilot responsibility.
+2. The business objective is prompt vehicle arrival, not continuity of a particular named driver.
+3. Passenger personal data is not a standalone pilot NO-GO category. Record privacy-only findings as hygiene unless they enable live order/service manipulation or a mandatory legal launch condition is specifically established.
+4. Commission and subscription are inactive in month one. Remove them from pilot acceptance and authorization criteria. Cash settlement is outside the app; app fare calculation/display is not a gate. Offer terms remain critical only when they influence pre-pickup vehicle selection.
+5. Security/authorization NO-GO is limited to demonstrated or deployment-relevant paths that can corrupt, divert or falsely confirm live pre-pickup orders; create operationally significant fake demand; materially disrupt the live pilot service; expose credentials capable of those actions; or create a concrete safety/mandatory legal launch issue.
+6. Do not require broad identity/role hardening, driver-document upload/verification, privacy-only controls, or client-side route-guard/token-storage changes as independent pilot gates. Keep source findings in the register; narrow only their pilot disposition.
+7. Emulator/test controls are NO-GO only if they can mutate or disrupt the live pilot environment. A public artifact, trace, key or credential is not by itself proof of a pilot blocker; establish its capability and live reachability.
+
+The minimum pilot-critical path remains Standard, Voting and Offer order creation, visibility, selection, acceptance, confirmation and authoritative vehicle assignment through physical pickup. No application source or tests were changed by this documentation policy update.
