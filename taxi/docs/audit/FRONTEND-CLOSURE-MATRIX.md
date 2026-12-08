@@ -178,3 +178,16 @@ The product owner clarified the first-month business scope. This section superse
 - Emulator/test controls are NO-GO only if they can mutate or disrupt the live pilot environment. A credential/key or artifact without that capability is not sufficient.
 
 No original finding is deleted or marked technically fixed. Only its pilot admission disposition is narrowed. Stage 59 section 9 is the detailed controlling policy. No application source or tests were changed.
+
+## L. First-order verification and fake-demand control — 2026-12-08
+
+Fake demand is a pilot-critical business risk because it wastes driver time and undermines trust in the allocation model in all three enabled modes: Standard, Voting and Offer.
+
+**Admission rule:** a new customer account's first order must remain unpublished and excluded from all driver-facing dispatch, Voting and Offer flows until the account phone number is confirmed by a one-time WhatsApp code. After successful verification, repeat orders do not require another code under normal conditions.
+
+The backend must enforce the hold; frontend-only hiding is insufficient. Codes must expire, incorrect attempts and resends must be limited, and verification must be bound to the intended account and phone number. Never include OTP values in logs. A WhatsApp-verified number proves access to that number, not that all future demand is genuine; suspected fake orders from verified accounts remain reportable and reviewable by the pilot operator.
+
+**Pilot disposition: NO-GO for exposing an unverified first order** in Standard, Voting or Offer. Required evidence includes negative API tests for bypass attempts, confirmation that all driver-facing feeds/candidate paths exclude the held order, correct release after verification, repeat-order behavior and OTP secrecy in logs.
+
+This is a newly recorded pilot requirement, not a claim that code has been implemented or tested. No FRP priority or source finding is changed; no application/backend code or tests were changed.
+
