@@ -33,7 +33,7 @@ On 2026-12-08 the repository owner explicitly authorized proceeding with the doc
 
 The repository identifies the API endpoint and tenant label but does **not** identify the backend deployment's immutable version (commit, release/tag, build ID or deployment ID). No such version identifier is present in the inspected E2E README/configuration. The endpoint path is not a backend version.
 
-No live version endpoint or response fingerprint was queried as part of this documentation checkpoint. Therefore no backend version is claimed.
+An additional read-only retrieval attempt was made against the documented API base URL. The retrieval layer reported the URL as inaccessible and returned no response body or headers; this is not evidence that the API itself is down and does not provide a runtime fingerprint. Therefore no backend version is claimed.
 
 ## 5. Execution decision
 
