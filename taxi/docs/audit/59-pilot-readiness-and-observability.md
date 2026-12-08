@@ -328,3 +328,21 @@ Minimum behavior:
 
 This requirement is separate from first-order WhatsApp verification. Backend behavior and the actual client display are to be verified during implementation testing; this document does not claim they already exist.
 
+### Stage 60 additional requirement — client cache invalidation and version enforcement
+
+Verify that after a production release, passenger and driver clients cannot silently continue operating with an obsolete application bundle or incompatible cached resources.
+
+The check must cover the complete delivery/update chain, not merely a user-facing “clear cache” action:
+
+- Browser/WebView HTTP cache and CDN/proxy cache behavior for the HTML entry point and static assets. Confirm that the entry point is revalidated and that content-hashed assets are immutable/version-specific; verify that deployment does not leave HTML pointing to missing or mixed-version assets.
+- Service worker / PWA behavior, if present: update discovery, waiting/activation behavior, old cached precache entries, offline startup and the transition from an old worker/bundle to the new one.
+- Long-lived open tabs and suspended/resumed mobile clients. A client that was already open during release must detect that its build is obsolete before performing incompatible operations.
+- Cache cleanup and old-version retirement: verify that obsolete bundles and resources are no longer selected after update, without deleting data needed by an active order or user session.
+- Rollback and interrupted deployment: ensure the client receives a coherent release, not a mixture of old HTML, new assets, stale service-worker cache or incompatible API contract.
+- Version visibility: capture the actual client build/release identifier and compare it with the deployed release. Where client and backend versions are incompatible, enforce a controlled update/reload or block unsafe operations; do not rely on a best-effort refresh alone.
+
+Run the checks independently for Passenger and Driver, on the actual pilot delivery channel and physical devices/browsers. Include cold start, warm cache, update while app is open, resume after suspension, offline/online transition, interrupted update and rollback. Inspect effective response headers, CDN behavior, service-worker registration/cache contents where applicable, and network requests; do not infer correctness from a successful build or a manually cleared developer cache.
+
+**Pilot disposition:** NO-GO if a stale or mixed-version client can create, expose, accept, select, confirm or assign a live pre-pickup order incorrectly, or can otherwise corrupt active pilot operations. If an incompatible client is detected, it must be prevented from performing unsafe operations and given a clear recovery path. A cache issue that cannot affect live operations may be recorded as conditional/deferred with evidence.
+
+**Required evidence:** old and new client build IDs; deployed frontend/backend release IDs; relevant cache headers and asset URLs; service-worker version/cache evidence if applicable; test results for both roles and update scenarios; proof that an obsolete client is blocked or safely updated before incompatible operations. This requirement is for verification and evidence; no implementation or test completion is implied by recording it.
