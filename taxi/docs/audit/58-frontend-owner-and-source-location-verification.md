@@ -207,18 +207,19 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 84 child tickets reviewed; 78 exact in the first pass and six formerly partial mappings (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027) now reconciled with symbol-level/call-site or repository search evidence |
-| Application source changes | None |
+| Source-location verification | 84/84 mappings reconciled against the pinned source; the six formerly partial mappings now have symbol-level, field-level, call-site or repository-search evidence |
+| Test-path cross-check | 84/84 child tickets reviewed against all 51 Jest test files and 12 Playwright specs; exact/adjacent coverage and gaps are recorded in Section 10 |
+| Test execution | No new tests executed in this pass; the existing exact-SHA A2 evidence remains 51 suites / 412 tests passed (Actions run #5) |
+| Application source/test changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Cross-check test paths for all 84 child tickets against the pinned source SHA. Presence of a test is not execution evidence.
-2. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
-3. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
-4. Reconcile the completed Stage 58 map into the child-ticket register and closure matrix after the test-path pass; keep product decisions and external evidence gates explicitly open.
+1. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
+2. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
+3. Reconcile the completed Stage 58 source/test map into the child-ticket register and closure matrix; keep product decisions and external evidence gates explicitly open.
 
-**Stage 58 remains in progress.** The six partial source mappings have now been reconciled at source/call-site level. The 84-ticket test-path cross-check, implementation-team ownership evidence and final child-ticket/closure-matrix reconciliation remain open. This does not authorize implementation or imply pilot readiness.
+**Stage 58 remains in progress.** All 84 source mappings and all 84 test-path entries have now been reviewed. Named implementation-team ownership remains unverified; test presence does not imply execution or feature closure. This does not authorize implementation or imply pilot readiness.
 
 
 ### Verification note
@@ -253,3 +254,106 @@ This is a source-presence cross-check against the pinned test tree, not executio
 | FE-CH-027 / FRP-045 | No Passenger archive/history UI test identified; related Driver surface uses `taxi/src/pages/Driver/Orders.tsx` and the selector/source mapping in Stage 58 | The Passenger surface binds `MiniOrders` to active orders only. No test can establish a Passenger history consumer where no such source consumer was found; product requirement remains unconfirmed |
 
 **Result for these six tickets:** related test sources were identified where they exist; none of the listed test files was executed in this pass. The uncovered account-isolation, order-reload, ordinary-driver GPS and map-sampler branches remain explicit test gaps. The all-84 child-ticket test-path cross-check remains open; the table above does not claim that Stage 58's test-path work is complete.
+
+## 10. Test-path cross-check — all 84 child tickets
+
+**Method and denominator.** The pinned source tree `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf` contains 51 Jest test files under `taxi/src` and 12 Playwright specs under `taxi/e2e`. The file inventory was compared with each child ticket's exact source location, the corresponding source report and the test-gap reconciliations in Stages 43 and A5. “Related” means that a test exercises a neighboring helper, adapter, UI state or broader user journey; it does not mean the child ticket's exact defect is asserted. “No direct test identified” is scoped to this pinned test tree.
+
+| Child | FRP | Relevant test source(s) at pinned SHA | Coverage assessment |
+|---|---|---|---|
+| FE-CH-001 | FRP-015 | None identified | Registration requirement-map behavior has no dedicated registration test |
+| FE-CH-002 | FRP-016 | None identified | Document-type selector/product mapping has no dedicated test |
+| FE-CH-003 | FRP-017 | None identified | Pre-approval vehicle payload has no dedicated registration contract test |
+| FE-CH-004 | FRP-018 | None identified | Multi-request profile-save atomicity has no dedicated test |
+| FE-CH-005 | FRP-019 | None identified | Missing upload ID/error handling has no dedicated test |
+| FE-CH-006 | FRP-024 | `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`; `taxi/e2e/trip-finish.spec.ts` | Related lifecycle command and Finish journey coverage; no assertion for the local `c_started` precondition |
+| FE-CH-007 | FRP-026 | `taxi/src/tools/driverSelfCancel.test.ts`; `DriverMapGateway.test.js`; `taxi/e2e/trip-interruption.spec.ts` | Guarded helper and cancellation journeys are covered; modal's fire-and-forget request/navigation sequence is not directly tested |
+| FE-CH-008 | FRP-027 | `taxi/e2e/trip-finish.spec.ts`; `DriverMapGateway.test.js` | Successful Finish is covered; Map Finish rejection followed by navigation/context closure is not |
+| FE-CH-009 | FRP-030 | `DriverMapGateway.test.js`; `DriverCommandCompletionWaiter.test.js`; `taxi/e2e/driver-boarding.spec.ts`, `trip-finish.spec.ts`, `trip-interruption.spec.ts` | Gateway/command and selected lifecycle journeys are covered; no CardModal component test or cross-caller parity contract test |
+| FE-CH-010 | FRP-031 | `taxi/e2e/standard-order-cancel-before-assignment.spec.ts`; `taxi/e2e/offer-passenger-cancel.spec.ts`; `taxi/e2e/passenger-sos.spec.ts` | Cancellation flows are covered; closing the cancellation modal while its request is in flight is not directly asserted |
+| FE-CH-011 | FRP-033 | None identified | No Rating-specific Jest test or Rating Playwright spec; payload/error/retry/readback gap confirmed in A5 |
+| FE-CH-012 | FRP-073 | `taxi/src/tools/driverBoarding.test.ts`; `DriverMapGateway.test.js`; `DriverBoardingCommandPath.test.js`; `DriverBoardingProjection.test.js`; `DriverCommandCompletionWaiter.test.js`; `taxi/e2e/driver-boarding.spec.ts`, `voting-order.spec.ts` | Boarding and command completion have focused coverage; full authoritative transition parity across Standard/Voting/Offer remains external/integration work |
+| FE-CH-013 | FRP-076 | `DriverMapGateway.test.js`; `DriverCommandCompletionWaiter.test.js`; `taxi/e2e/trip-finish.spec.ts`, `trip-interruption.spec.ts`, `passenger-driver-flow.spec.ts` | Generic gateway rejection and selected terminal journeys are covered; detailed-page Start rejection and along-the-way failure recovery are not directly tested |
+| FE-CH-014 | FRP-034 | `taxi/src/state/orders/__tests__/refreshOrder.test.js`; `FsmOrderSnapshotTransport.test.js`; `FsmDriverSnapshotTransport.test.js` | Direct test asserts newer list partial can coexist with stale full `value`; broader projection precedence/reconciliation is not fully covered |
+| FE-CH-015 | FRP-041 | `taxi/src/tools/alongTheWayCandidate.test.ts`; `taxi/src/pages/Passenger/__tests__/uiFsm.test.js`; `taxi/e2e/offer-order.spec.ts`, `voting-order.spec.ts` | Driver-side candidate filtering and passenger FSM are covered; unconfirmed Passenger selected-driver fallback/readback is not |
+| FE-CH-016 | FRP-042 | `uiFsm.test.js`; `taxi/src/platform/platform-interface/__tests__/PassengerSurface.test.js`; `taxi/e2e/offer-order.spec.ts`, `voting-order.spec.ts` | Surface/state and order-mode flows are covered; no paired assertion that VotingForm and PassengerLiveOrder resolve the same selected driver |
+| FE-CH-017 | FRP-014 | None identified | Persisted phone isolation across logout/login or account switch has no dedicated test |
+| FE-CH-018 | FRP-038 | None identified for account-boundary teardown | A5 confirms no same-context logout/login or two-account isolation test; generic reconnect/polling tests do not test domain-state reset |
+| FE-CH-019 | FRP-039 | `uiFsm.test.js`; `taxi/src/platform/adapters/__tests__/LegacyReduxSnapshotProvider.test.js`; `PassengerSurface.test.js`; `taxi/e2e/offer-driver-decline.spec.ts`, `offer-passenger-cancel.spec.ts`, `passenger-sos.spec.ts` | UI projection and some reload-after-order journeys are covered; selected/pending order restoration and account/reload correlation are not |
+| FE-CH-020 | FRP-090 | `taxi/src/tools/driverLocationLog.test.ts` | Diagnostic location logging only; no ordinary non-emulator Driver publisher/acquisition/send test |
+| FE-CH-021 | FRP-091 | `driverLocationLog.test.ts`; `taxi/src/tools/driverRouteEmulator.test.ts` | Diagnostic loss/source-change and route-emulator model are covered; stale browser GPS fix retention/rejection is not |
+| FE-CH-022 | FRP-092 | `taxi/src/platform/adapters/__tests__/FsmDriverSnapshotTransport.test.js`; `taxi/src/platform/platform-interface/__tests__/DriverPresentation.test.js` | Snapshot projection is covered; location request timestamp/accuracy and consumer freshness enforcement are not |
+| FE-CH-023 | FRP-093 | `driverLocationLog.test.ts`; `driverRouteEmulator.test.ts` | Diagnostic and route model tests exist; Map browser sampler jump threshold, hidden-tab and acquisition-failure branches are not |
+| FE-CH-024 | FRP-044 | `taxi/src/platform/adapters/__tests__/backendError.test.js`; `LegacyBackendGateway.test.js` | Generic HTTP-200 business-error normalization is covered; waiting-time mutation request/response and UI rollback are not |
+| FE-CH-025 | FRP-074 | `backendError.test.js`; `LegacyBackendGateway.test.js`; `taxi/src/platform/adapters/__tests__/LegacyPassengerGateway.test.js` | Generic classifier and selected Gateway failure paths are covered; equivalence across all API/Gateway/Redux classifiers is not |
+| FE-CH-026 | FRP-075 | `LegacyPassengerGateway.test.js`; `DriverMapGateway.test.js` | Gateway and driver command boundaries are covered; direct car/user/voting mutation bypasses and their response semantics are not |
+| FE-CH-027 | FRP-045 | `taxi/src/platform/adapters/__tests__/FsmDriverSnapshotTransport.test.js`; `taxi/src/platform/platform-interface/__tests__/DriverPresentation.test.js` | Driver history projection only; no Passenger archive/history UI consumer or test identified |
+| FE-CH-028 | FRP-047 | `taxi/src/platform/map-channel/__tests__/AppInteractionContract.test.js`; `MapChannel.test.js`; `taxi/src/platform/platform-interface/__tests__/PlatformInterfaceRuntime.test.js`; `LegacyPassengerGateway.test.js` | Generic action dispatch and selected Gateway actions are covered; all advertised Passenger actions versus implemented handlers are not exhaustively contract-tested |
+| FE-CH-029 | FRP-048 | `DriverMapGateway.test.js`; `FsmTaxiCommandTransport.test.js`; `LegacyPassengerGateway.test.js`; `taxi/e2e/passenger-driver-flow.spec.ts`, `standard-order.spec.ts`, `voting-order.spec.ts`, `offer-order.spec.ts` | Selected Legacy/FSM transport paths and mode journeys are covered; complete deployed per-operation transport parity is not |
+| FE-CH-030 | FRP-049 | `taxi/src/platform/platform-interface/__tests__/ReconnectingWebSocketClient.test.js`; `taxi/src/platform/adapters/__tests__/PassengerChannelBoundary.test.js` | Generic WebSocket reconnect and channel boundary only; no Chat gateway/auth/message/readback lifecycle test |
+| FE-CH-031 | FRP-050 | `taxi/src/tools/__tests__/passengerSos.test.js`; `taxi/e2e/passenger-sos.spec.ts` | Direct SOS helper and Passenger UI/backend journey coverage; distinct incident dispatch semantics remain a product/backend decision |
+| FE-CH-032 | FRP-007 | `taxi/src/platform/adapters/__tests__/LegacyRouteProvider.test.js` | Route provider/fallback only; no test for browser-exposed ORS credential or its scope |
+| FE-CH-033 | FRP-051 | None identified | No dedicated token persistence, logout revocation or cross-account storage test |
+| FE-CH-034 | FRP-052 | `FsmTaxiCommandTransport.test.js`; `FsmOrderSnapshotTransport.test.js`; `FsmDriverSnapshotTransport.test.js` | Transport request/config tests exist; public build-time token injection, privilege scope and deployed secret handling are not tested |
+| FE-CH-035 | FRP-053 | `FsmOrderSnapshotTransport.test.js`; `FsmDriverSnapshotTransport.test.js`; `ReconnectingWebSocketClient.test.js` | WebSocket URL and reconnect mechanics are exercised; query-token exposure/redaction and server log handling are not |
+| FE-CH-036 | FRP-054 | None identified | No test asserts auth input/token redaction in Google login logging |
+| FE-CH-037 | FRP-056 | None identified | No JSONForm HTML sink or hostile label test identified |
+| FE-CH-038 | FRP-057 | None identified | No remote tenant JavaScript selector/allowlist test identified |
+| FE-CH-039 | FRP-059 | None identified | No support destination scheme allowlist or opener-isolation test identified |
+| FE-CH-040 | FRP-060 | None identified | No malformed `auth_hash` / root-Saga resilience test identified |
+| FE-CH-041 | FRP-061 | None identified | No malformed referral-prefill decoding test identified |
+| FE-CH-042 | FRP-062 | `taxi/src/tools/logBundle.test.ts`; `legacyLogReasons.test.ts` | Diagnostic bundle/legacy-field manifests are covered; URL query credential redaction is not |
+| FE-CH-043 | FRP-095 | None identified | No registration multi-file MIME validation test identified |
+| FE-CH-044 | FRP-096 | None identified | No upload size/count boundary test identified |
+| FE-CH-045 | FRP-097 | None identified | No upload privacy-flag or server ACL contract test identified |
+| FE-CH-046 | FRP-098 | None identified | No upload response schema/missing-ID test identified |
+| FE-CH-047 | FRP-099 | None identified | No object-URL create/revoke lifecycle test identified |
+| FE-CH-048 | FRP-100 | None identified | No Sandbox JSON import size/schema/depth test identified |
+| FE-CH-049 | FRP-128 | None identified | No avatar file type/size/dimension test identified |
+| FE-CH-050 | FRP-063 | None identified | No public emulator query-flag/empty-order-gate test identified |
+| FE-CH-051 | FRP-111 | None identified | No emulator credential exposure/config validation test identified |
+| FE-CH-052 | FRP-112 | `taxi/src/platform/platform-interface/__tests__/compositionRoot.test.js` (adjacent application composition only) | No test that emulator controls are absent from production composition |
+| FE-CH-053 | FRP-136 | `taxi/src/tools/driverRouteEmulator.test.ts` (local route engine only) | No test that emulator API mutations are blocked from production backend |
+| FE-CH-054 | FRP-137 | `driverRouteEmulator.test.ts` (local route engine only) | No test asserting Check performs no backend mutation |
+| FE-CH-055 | FRP-138 | `driverRouteEmulator.test.ts` (local route engine only) | No backend offline readback/lease-expiry test for Stop or crash cleanup |
+| FE-CH-056 | FRP-102 | None identified | No dependency-advisory gate test or workflow policy assertion identified |
+| FE-CH-057 | FRP-113 | None identified | No trace redaction/retention/access-control test identified |
+| FE-CH-058 | FRP-114 | None identified | No public artifact allowlist or generated-directory exclusion test identified |
+| FE-CH-059 | FRP-125 | None identified | No gitignore/environment-file guard test identified |
+| FE-CH-060 | FRP-121 | None identified | No local fork provenance/maintenance ownership check identified |
+| FE-CH-061 | FRP-122 | None identified | No duplicate manifest drift check identified |
+| FE-CH-062 | FRP-123 | None identified | No install-script allowlist/policy test identified |
+| FE-CH-063 | FRP-124 | None identified | No license metadata completeness/governance test identified |
+| FE-CH-064 | FRP-129 | None identified | No regression/advisory test for webpack-dev-server resolved version or reachability |
+| FE-CH-065 | FRP-130 | None identified | No PostCSS advisory regression/reachability test |
+| FE-CH-066 | FRP-131 | None identified | No minimatch advisory/input-reachability regression test |
+| FE-CH-067 | FRP-132 | None identified | No nested loader-utils vulnerable-function reachability test |
+| FE-CH-068 | FRP-133 | None identified | No nested cross-spawn process-argument regression test |
+| FE-CH-069 | FRP-134 | None identified | No Axios absolute-URL/credential-forwarding regression test |
+| FE-CH-070 | FRP-135 | None identified | No micromatch pattern/input-reachability regression test |
+| FE-CH-071 | FRP-104 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; minification configuration assertion and emitted-bundle policy check are absent |
+| FE-CH-072 | FRP-105 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; CORS origin normalization/effective host policy is not tested |
+| FE-CH-073 | FRP-106 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; deployed security response headers are not tested |
+| FE-CH-074 | FRP-107 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; public build artifact allowlist/config-copy assertion is absent |
+| FE-CH-075 | FRP-108 | None identified | No service-worker unregister/cache-clear policy test identified |
+| FE-CH-076 | FRP-109 | None identified | No analytics monkey-patch scope/restore test identified |
+| FE-CH-077 | FRP-110 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; sensitive-path cache policy is not tested |
+| FE-CH-078 | FRP-115 | `taxi/src/platform/adapters/__tests__/LegacyRouteProvider.test.js` (adjacent local-road-graph route behavior) | Route provider fallback is tested; public mock-data inclusion and actual area-routing data path are not asserted |
+| FE-CH-079 | FRP-116 | None identified | No Leaflet package/CDN version consistency check identified |
+| FE-CH-080 | FRP-117 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; manifest identity assertion is absent |
+| FE-CH-081 | FRP-126 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; app/version metadata consistency assertion is absent |
+| FE-CH-082 | FRP-127 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; deterministic repeated-build/tracked-tree cleanliness assertion is absent |
+| FE-CH-083 | FRP-139 | A2 pinned build evidence (not a dedicated test file) | Build succeeds; public asset allowlist/reference check is absent |
+| FE-CH-084 | FRP-140 | None identified | No package-engine/setup-documentation consistency check identified |
+
+### 10.1 Aggregate result
+
+- **84/84 child tickets** have a test-path disposition.
+- Existing test sources are meaningfully related to selected lifecycle, state, command, passenger, route, GPS-diagnostic and logging findings; several tests exercise neighboring components only.
+- The most direct feature-level test gaps remain registration/profile/upload, rating, session/account isolation, GPS acquisition/sampler, waiting-time/customer-price mutation, chat, pricing formula/security trust boundaries, emulator production gating, dependency policy and delivery configuration.
+- A2 execution evidence is unchanged: Jest **51 suites / 412 tests passed**, TypeScript and Vercel-configured build passed on the pinned SHA. No test was executed as part of this Stage 58 cross-check.
+- Test-path presence is not a finding closure. New regression tests belong in a separately approved implementation branch; backend/deployment assertions require their own authoritative evidence.
+
+### 10.2 Inventory count correction
+
+The earlier [Track 1 test-coverage reconciliation](./FRONTEND-TRACK1-TEST-COVERAGE-RECONCILIATION.md) says 50 source unit-test files. The pinned recursive tree and A2 run both show **51** Jest test files/suites and 12 Playwright specs. This is a documentation count correction only; the earlier report's substantive coverage boundaries are unchanged.
