@@ -111,7 +111,7 @@ File counts are inventory metrics, not quality or test-coverage metrics. Presenc
 | 58. Implementation ownership and source-location verification | IN PROGRESS: no CODEOWNERS/ownership manifests or implementation roster found; 84 child tickets reviewed against pinned SHA (78 exact, 6 partial); test-path cross-check and ownership remain open | [58-frontend-owner-and-source-location-verification.md](./58-frontend-owner-and-source-location-verification.md) |
 ## Change log
 
-- Stage 58 (in progress): checked repository ownership manifests (none found) and reviewed all 84 child-ticket source locations against the pinned baseline (78 exact, 6 partial). Named owners remain unassigned; remaining child locations are open. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md). No source changes.
+- Stage 58 (in progress): checked repository ownership manifests (none found) and reviewed all 84 child-ticket source locations against the pinned baseline (78 exact, 6 partial). Named owners remain unassigned; six source mappings are partial and test-path cross-check remains open. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md). No source changes.
 - A3 preparation (2026-12-08): recorded user authorization for the documented gruzvill shared test-account scope, API base URL, account-role slots and live-mutating test behavior. Backend deployment version remains unknown; no E2E run started. See [A3 checkpoint](./FRONTEND-TRACK1-A3-TENANT-AND-RUN-READINESS.md).
 - Stage 57: decomposed 17 split-required parent work packages into 84 atomic child tickets, one per FRP; preserved original priority/evidence and source traceability; owners remain unassigned pending repository ownership review. No source changes.
 
