@@ -286,4 +286,4 @@ Stage 58 has started. The recursive repository tree at the checked audit HEAD co
 
 ### Next step — continue Stage 58
 
-Continue exact source-path/symbol/line verification for FE-CH-007 and FE-CH-012…084 against `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. Do not assign named owners without an implementation-team roster or explicit CODEOWNERS evidence. Reconcile the completed mappings into the child-ticket register and closure matrix only after all child tickets have been checked.
+Resolve the six partial source mappings (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027) and cross-check test paths for all 84 child tickets against `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. Do not assign named owners without an implementation-team roster or explicit CODEOWNERS evidence. Reconcile the final mapping into the child-ticket register and closure matrix after those checks.
