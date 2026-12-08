@@ -100,6 +100,26 @@ Where the source report or current retrieval only identifies a broad report/scre
 
 The P0 classification of FRP-052 remains intact. This location pass confirms the browser-side injection/use path; it does not establish which token value is configured in any deployed environment or its actual backend privileges.
 
+### Additional source locations — FE-CH-040…042 (URL and diagnostic input)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-040 | FRP-060 | `taxi/src/state/user/sagas.ts:281–290` reads and decodes `auth_hash`; `taxi/src/state/rootSaga.ts:13–16` starts user/root saga effects together | Exact source regions verified |
+| FE-CH-041 | FRP-061 | `taxi/src/components/modals/LoginModal/Login.tsx:127–136,207–210` decodes URL-prefill values and provides the shared query helper | Exact source regions verified |
+| FE-CH-042 | FRP-062 | `taxi/src/tools/frontendLog.ts:265–276` captures `href` and `search` in the environment snapshot; export paths call the same snapshot helper | Exact source region verified |
+
+### Additional source locations — FE-CH-043…049 (file uploads and user content)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-043 | FRP-095 | `taxi/src/components/modals/LoginModal/Register.tsx:74–82` validates only `value[0].type` for the registration image array | Exact source location verified |
+| FE-CH-044 | FRP-096 | `taxi/src/components/Input/index.tsx:192–199,342–356` appends selected files and renders previews without a size/count limit; registration enables `multiple` on its three document inputs at `Register.tsx:519–570` | Exact source regions verified |
+| FE-CH-045 | FRP-097 | `taxi/src/API/index.ts:83–103` sends uploaded file data with `private: 0` | Exact source location verified |
+| FE-CH-046 | FRP-098 | `taxi/src/API/index.ts:83–103` forwards the upload response and derives `dl_id` without validating the full response schema | Exact source location verified |
+| FE-CH-047 | FRP-099 | `taxi/src/components/Input/index.tsx:342–348` and `taxi/src/components/JSONForm/JSONFormElement.tsx:215–229` create preview object URLs; neither preview component has a matching revoke path. `frontendLog.ts` has a separate explicit revoke path for downloaded logs | Exact preview creation sites verified |
+| FE-CH-048 | FRP-100 | `taxi/src/pages/Sandbox/index.tsx:48–55` reads the selected file as text and immediately calls `JSON.parse` before setting the editor state | Exact source location verified |
+| FE-CH-049 | FRP-128 | `taxi/src/components/modals/ProfileModal.tsx:230–236,576–581` reads the first selected avatar file and converts it to Base64; the input has no `accept` restriction and handler has no MIME/size validation | Exact source locations verified |
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -121,13 +141,13 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 39 child tickets reviewed; 33 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-040…084 remain open |
+| Source-location verification | 49 child tickets reviewed; 43 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-050…084 remain open |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-040…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-050…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
