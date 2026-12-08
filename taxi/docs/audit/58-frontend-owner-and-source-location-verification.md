@@ -120,6 +120,19 @@ The P0 classification of FRP-052 remains intact. This location pass confirms the
 | FE-CH-048 | FRP-100 | `taxi/src/pages/Sandbox/index.tsx:48–55` reads the selected file as text and immediately calls `JSON.parse` before setting the editor state | Exact source location verified |
 | FE-CH-049 | FRP-128 | `taxi/src/components/modals/ProfileModal.tsx:230–236,576–581` reads the first selected avatar file and converts it to Base64; the input has no `accept` restriction and handler has no MIME/size validation | Exact source locations verified |
 
+### Additional source locations — FE-CH-050…055 (emulator exposure and backend mutation)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-050 | FRP-063 | `taxi/src/tools/emulatorMode.ts:332–350` persists the `driverEmulator`/`extEmulator` query flag; `taxi/src/state/orders/sagas.ts:48–52,511–516,862–867,937–942` uses it to bypass the Driver empty-order gate | Exact source regions verified |
+| FE-CH-051 | FRP-111 | Tracked `taxi/driver-emulator/config.json` contains real-account configuration; `taxi/src/components/DriverEmulatorPanel/browserEmulator.ts:111–153` contains browser emulator account definitions. Credential values intentionally omitted from this report | Exact locations verified; no credential material copied |
+| FE-CH-052 | FRP-112 | `taxi/src/components/Header/index.tsx:196–238,716–719` creates and renders the emulator controls/panel; `taxi/src/components/DriverEmulatorPanel/index.tsx:98–105` dispatches Start/Stop/Check | Exact UI/control path verified |
+| FE-CH-053 | FRP-136 | `taxi/src/components/DriverEmulatorPanel/browserEmulator.ts:74,245–255` targets the live gruzvill API; driver and client emulator flows perform authenticated API operations, including activation/location/order lifecycle paths | Exact live-backend boundary verified |
+| FE-CH-054 | FRP-137 | `taxi/src/components/DriverEmulatorPanel/browserEmulator.ts:947–952,987–1040` shows driver Check calls initialization that logs in, may request manager approval, activates the car, sets the driver online and sends location; `2404–2410,2576–2668` shows client Check can register an account when login fails | Exact mutating Check path verified; Check is not read-only |
+| FE-CH-055 | FRP-138 | `taxi/src/components/DriverEmulatorPanel/browserEmulator.ts:947–977` driver Stop clears browser timers/local emulator state but does not issue a backend offline/status mutation; the driver initialization path calls `setOnline` at `initBot` | Exact local-only stop boundary verified; backend driver status remains independent |
+
+The credential-bearing source paths above are documented without reproducing any usernames, passwords, tokens or account identifiers. The Stage 57 priority labels, including conditional P0/P1 gates, remain unchanged.
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -141,13 +154,13 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 49 child tickets reviewed; 43 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-050…084 remain open |
+| Source-location verification | 55 child tickets reviewed; 49 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-056…084 remain open |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-050…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-056…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
