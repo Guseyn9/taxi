@@ -1,0 +1,87 @@
+# Stage 58 — implementation ownership and pinned-source location verification
+
+**Updated:** 2026-12-08  
+**Status:** IN PROGRESS — repository ownership lookup completed; source-location verification started  
+**Source baseline:** `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`  
+**Documentation branch HEAD before this stage:** `23b04b375e0c72d20c1b58fb12810f71e9a7a2df`
+
+## 1. Scope and constraints
+
+Stage 57 produced 84 atomic child tickets for 84 active FRP IDs across 17 split-required parent work packages. Stage 58 must verify ownership and exact implementation locations without changing FRP IDs, priorities, classifications or application source.
+
+This stage is documentation-only. No application source, tests, CI or deployment configuration are changed. No implementation owner is inferred from an affected role, commit author, or dependency/evidence owner.
+
+## 2. Repository ownership evidence
+
+A recursive tree inspection of the audit branch at the recorded HEAD found:
+
+- No `CODEOWNERS` file at repository root, `.github/CODEOWNERS`, or another path.
+- No `OWNERS`, `MAINTAINERS` or `CONTRIBUTING` ownership manifest.
+- The `.github` directory contains workflows only.
+- No repository file identifies the current implementation team or assigns named people to frontend areas.
+
+The audit branch history is dominated by audit/documentation commits and cannot establish application code ownership. Commit authorship is not accepted as proof of current responsibility.
+
+**Result:** individual implementation owners and team ownership remain **UNASSIGNED / NOT EVIDENCED**. Do not fill the 84 tickets with guessed names. The existing Stage 57 distinction between implementation owner and dependency/evidence owner remains correct.
+
+## 3. Source baseline and location method
+
+The source locations below were checked against the immutable source commit `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`, not against a moving branch name. File paths and line ranges are baseline-specific; line numbers may move after an approved implementation change.
+
+A report-level file list is not sufficient for a child ticket. The required final mapping is:
+
+`FE-CH → FRP → source observation → exact source path + symbol/line range → relevant test path (if present) → implementation/dependency owner`.
+
+Where the source report or current retrieval only identifies a broad report/screen, the location is marked partial rather than guessed.
+
+## 4. Verified first tranche of child-ticket locations
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-001 | FRP-015 | `taxi/src/components/modals/LoginModal/Register.tsx`: requirement-map derivation around lines 100–163; requirement checks around 334–336; field requirements/rendering around 450–526 | Exact file and relevant regions verified |
+| FE-CH-002 | FRP-016 | `taxi/src/components/modals/LoginModal/Register.tsx:507`: document-type selector uses `data?.car_models` and carries the TODO to replace with document types | Exact line verified |
+| FE-CH-003 | FRP-017 | `taxi/src/components/modals/LoginModal/Register.tsx:287`: registration payload constructs `u_car` | Exact line verified |
+| FE-CH-004 | FRP-018 | `taxi/src/components/modals/ProfileModal.tsx:358–452`: car update/create precedes document upload and later driver-details update; relevant multi-request sequence verified | Exact file and relevant sequence verified |
+| FE-CH-005 | FRP-019 | `taxi/src/components/modals/ProfileModal.tsx:434–445`: upload response adds `dl_id` only when present, without throwing on missing ID | Exact file and relevant lines verified |
+| FE-CH-006 | FRP-024 | `taxi/src/pages/Order/index.tsx:1200–1229`: `onCompleteOrderClick` checks local `driver?.c_started` before calling `driverMapGateway.finish` | Exact file and relevant lines verified |
+| FE-CH-008 | FRP-027 | `taxi/src/pages/Driver/Map.tsx:1844–1885`: map Finish path catches to console and proceeds through `finally` to refresh/navigation | Exact file and relevant sequence verified |
+| FE-CH-009 | FRP-030 | `taxi/src/pages/Order/index.tsx:1184–1229` and `taxi/src/pages/Driver/Map.tsx:1844–1885`; Stage 05 also identifies CardModal as a separate lifecycle surface | Two exact caller regions verified; CardModal symbol-level mapping remains to be added |
+| FE-CH-010 | FRP-031 | `taxi/src/components/modals/CancelModal.tsx:72–121` and overlay close handler around line 130; in-flight cancellation and independent close action verified | Exact file and relevant regions verified |
+| FE-CH-011 | FRP-033 | `taxi/src/components/modals/RatingModal.tsx:90–127`: `setOrderRating` starts with catch-only handling and modal closes immediately | Exact file and relevant sequence verified |
+
+FE-CH-007 (FRP-026) is not included in the verified tranche: its child ticket cites two source reports and needs a dedicated source-path/symbol check before recording a precise location.
+
+## 5. Confirmed frontend ownership domains (path-level only)
+
+The following are repository path boundaries, not named owners:
+
+- Driver registration and profile UI: `taxi/src/components/modals/LoginModal/Register.tsx`, `taxi/src/components/modals/ProfileModal.tsx`.
+- Order API payloads and lifecycle transport: `taxi/src/API/order.ts`, `taxi/src/platform/adapters/LegacyBackendGateway.ts` and the related FSM/driver-map gateway paths.
+- Driver order page and map lifecycle UI: `taxi/src/pages/Order/index.tsx`, `taxi/src/pages/Driver/Map.tsx`.
+- Passenger/driver modal and card surfaces: `taxi/src/components/modals/`, `taxi/src/components/MiniOrders/`.
+- Shared API serialization: `taxi/src/tools/api.ts`.
+- E2E acceptance: `taxi/e2e/` and `taxi/playwright.config.ts`; CI orchestration: `.github/workflows/e2e.yml`.
+
+These boundaries can guide routing to a team after the team roster is supplied, but do not justify assigning one person or team today.
+
+## 6. Stage 58 completion status
+
+| Check | Result |
+|---|---|
+| Stage 57 ticket inventory (84 child tickets / 84 active FRPs) | Reused; not regenerated |
+| CODEOWNERS/ownership manifests | Checked; none found |
+| Named implementation team | Not present in repository evidence |
+| Individual implementation owners | 0 assigned; correctly left unassigned |
+| First source-location tranche | 10 child tickets verified; FE-CH-007 and remaining tickets still open |
+| Application source changes | None |
+| Priority/FRP/classification changes | None |
+
+## 7. Next actions
+
+1. Continue exact source-location verification for FE-CH-007 and FE-CH-012…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
+3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
+4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
+5. Reconcile the completed Stage 58 map into the child-ticket register and closure matrix only after the per-ticket verification is complete.
+
+**Stage 58 is not complete.** This checkpoint records the ownership lookup and first verified location tranche; it does not authorize implementation or imply pilot readiness.
