@@ -217,9 +217,9 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 
 1. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 2. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
-3. Reconcile the completed Stage 58 source/test map into the child-ticket register and closure matrix; keep product decisions and external evidence gates explicitly open.
+3. Keep product/API and backend/deployment dependencies separate from implementation ownership; carry the explicit open gates into implementation planning.
 
-**Stage 58 remains in progress.** All 84 source mappings and all 84 test-path entries have now been reviewed. Named implementation-team ownership remains unverified; test presence does not imply execution or feature closure. This does not authorize implementation or imply pilot readiness.
+**Stage 58 evidence pass is complete; ownership assignment remains open.** All 84 source mappings and all 84 test-path entries have been reviewed, and the test-path dispositions have been added to the Stage 57 child-ticket register and this closure matrix. Named implementation-team ownership remains unverified; test presence does not imply execution or feature closure. This does not authorize implementation or imply pilot readiness.
 
 
 ### Verification note
