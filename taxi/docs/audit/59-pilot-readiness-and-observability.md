@@ -1,0 +1,206 @@
+# Stage 59 — pilot go/no-go prioritization and operational observability
+
+## 1. Purpose
+
+The audit objective is now pilot-oriented:
+
+1. Identify defects and evidence gaps that make a real pilot unsafe or operationally non-viable.
+2. Identify defects that can remain open only when the affected feature is excluded, a verified workaround exists, and occurrence/impact can be observed.
+3. Establish a minimal event model and operating loop so accepted residual problems are prioritized by their real effect on pilot success.
+
+This stage does not attempt to close all 138 active FRPs before pilot. It does not change their original P0/P1/P2 labels, evidence grades, FRP identities or source baseline. It adds a separate **pilot admission disposition**.
+
+- Repository: `Guseyn9/taxi`
+- Audit branch: `audit/frontend-inventory`
+- Application baseline: `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`
+- Inputs: problem register/attribute matrix, 44-task map, 84 child tickets, closure matrix, A5 test-gap matrix, existing logging implementation.
+- No application code or tests are changed in this stage.
+
+## 2. Pilot disposition vocabulary
+
+| Disposition | Meaning | Admission rule |
+|---|---|---|
+| **NO-GO** | A single occurrence can compromise safety, identity/authorization, order integrity, a materially incorrect fare, or make a core journey falsely appear successful. | Close the defect or produce authoritative external evidence that the unsafe path is impossible in the pilot deployment. A workaround must be enforceable, not merely documented. |
+| **CONDITIONAL NO-GO** | The problem blocks only a specific mode, action, user group, data path or deployment configuration. | Either close it, or remove that capability from the pilot and prove it is not reachable. |
+| **PILOT + MONITOR** | The core order can still be completed correctly; the problem is detectable, recoverable and has a controlled manual fallback. | Instrument the event, collect a denominator, name an operational response and review at least once per operating day. |
+| **OUT OF PILOT SCOPE** | The capability is not required for the pilot. | Hide/disable it and verify it cannot be entered accidentally. Do not count it as fixed. |
+| **DEFERRED HARDENING** | Hygiene, scale or developer-experience issue with no established critical pilot path. | Keep it in backlog; re-evaluate if exposure, frequency or impact changes. |
+
+A source priority (P0/P1/P2) is not the pilot disposition. A P2 issue can become NO-GO if it affects a core live operation; a P1 issue can be OUT OF PILOT SCOPE if its feature is genuinely disabled and isolated.
+
+## 3. Scope facts and unresolved pilot choices
+
+### 3.1 Working pilot assumptions carried forward
+
+The current working operating assumptions are cash collection, MAD, rounding to 0.5 MAD, and the driver's offline meter as the fare authority. These assumptions are used to avoid treating online payment or app-calculated settlement as a mandatory pilot feature. They do **not** remove the need to verify the actual MAD tariff/tenant configuration and ensure that the app does not display a contradictory amount.
+
+### 3.2 Scope not yet pinned in the audit evidence
+
+The current audit documents do not establish a single signed pilot profile for:
+
+- enabled order modes: Standard, Voting and Offer;
+- whether driver self-registration/document upload is exposed, or drivers are pre-onboarded;
+- whether GPS dispatch is fully automatic or a supervised/manual dispatch fallback is allowed;
+- whether Chat, Rating, history, waiting-time extension and SOS are enabled in the first cohort;
+- whether each driver uses a dedicated device/account or devices are shared.
+
+Until these choices are pinned, affected findings remain conditional. Do not silently assume that an optional feature is in scope or that an unsafe path is absent.
+
+## 4. Initial pilot admission gates
+
+These are the first-order gates derived from the existing source reports and closure matrix. The FRP list is traceability, not a new root-cause assertion.
+
+| Gate | Problems / FRPs | Initial disposition | What must be true before real orders |
+|---|---|---|---|
+| Server authority and identity | FRP-028, FRP-038, FRP-051, FRP-052, FRP-055 | **NO-GO / evidence gate** | Protected operations are authorized server-side for the authenticated user/role; no shared privileged browser bearer token is relied on; logout/account switch cannot leave another account's order, phone or modal state visible. Client route guards alone do not prove authorization. |
+| Boarding and trip truth | FRP-003, FRP-064, FRP-073 | **NO-GO** | No synthetic/stub response can report arrival/boarding success. The backend rejects an incorrect but well-formed PIN, binds confirmation to the correct order and parties, and the UI reflects the authoritative result. One false acceptance is a stop event. |
+| Order-mode classification | FRP-065, plus FRP-020…023 and FRP-120 where applicable | **CONDITIONAL NO-GO** | If Offer is enabled, one canonical backend field/enum must identify it consistently. If Voting is enabled, creation and follow-up confirmation must be separate outcomes; failed confirmation cannot be reported as fully successful. If a mode is not accepted for pilot, disable it end-to-end. |
+| Core lifecycle and command recovery | FRP-024, FRP-026, FRP-027, FRP-030, FRP-031, FRP-035, FRP-036, FRP-074, FRP-076, FRP-078…084, FRP-119 | **NO-GO for any affected core action** | Take/arrive/start/board/finish/cancel must not be shown as successful before authoritative confirmation. Duplicate/concurrent commands must not produce conflicting terminal states. A timeout must trigger status/readback reconciliation, not an assumed failure or success. |
+| Order state and selection consistency | FRP-034, FRP-039, FRP-041…043 | **NO-GO where wrong assignment/state can be shown; otherwise conditional** | Passenger and Driver see the same authoritative order/driver state. A local candidate or stale snapshot is never represented as confirmed assignment. Reload/reconnect recovers the active order or provides a safe operator recovery path. |
+| Location and dispatch | FRP-002, FRP-004, FRP-005, FRP-008, FRP-012, FRP-090…094 | **NO-GO if automated dispatch depends on these paths** | Verify the actual shipped non-emulator GPS publisher on a physical device, freshness/accuracy handling, correct trip/identity scoping and live route/provider selection. No active location/credential path may use plaintext HTTP. If a supervised manual dispatch/location procedure is accepted instead, disable the unverified automated behavior and test the fallback. |
+| Fare and currency | FRP-066…072 | **NO-GO for contradictory or untrusted fare; app calculation conditional** | Confirm pilot tenant currency is MAD, tariff and PETIT/GRAND rules are correct, and the driver's offline meter is the authoritative fare source. The UI must not show a conflicting calculated amount. Online payment/settlement is outside the cash-only pilot assumption. |
+| Production credentials and emulator isolation | FRP-007, FRP-052…054, FRP-063, FRP-111, FRP-112, FRP-136…138 | **NO-GO until production boundary is proved** | Rotate/revoke exposed credentials where valid; no shared privileged token is shipped; emulator UI/modules and mutation paths are absent from production or protected by server-enforced environment/role authorization. Emulator Check must not mutate real data; Stop/crash must not leave live drivers online. |
+| Executable configuration and input trust | FRP-056…059, FRP-060…061 | **NO-GO if untrusted values can reach execution/HTML sinks; otherwise conditional** | Tenant/API-controlled content cannot execute arbitrary JS or inject active HTML. Formula evaluation uses a constrained grammar. Malformed auth/referral input cannot prevent the application from starting. Establish who can publish tenant values and inspect the actual pilot configuration. |
+| Uploads and onboarding | FRP-015…019, FRP-095…100, FRP-128 | **CONDITIONAL NO-GO** | If self-registration or document upload is enabled, validate every file, enforce limits, verify response IDs and prove server-side content validation/private ACL. If the pilot uses manually pre-approved drivers, disable public registration/upload paths and record the manual onboarding procedure. |
+| Production delivery and public exposure | FRP-105…110, FRP-113…115, FRP-125 | **Evidence gate / conditional NO-GO** | Inspect the actual deployed artifact, effective headers/cache/CORS, public files and retained CI traces. Any exposed secret, private document or sensitive operational report is NO-GO until contained. Build success alone is not deployed-artifact evidence. |
+
+### 4.1 Explicitly eligible for pilot with a controlled fallback
+
+The following are candidates for **PILOT + MONITOR** or **OUT OF PILOT SCOPE**, not automatic launch blockers, provided the feature is hidden/disabled or the fallback is verified:
+
+| Problems / FRPs | Pilot condition / fallback | Required observation |
+|---|---|---|
+| FRP-032, FRP-033, FRP-046 — Rating payload, modal lifecycle, idempotency/readback | Defer Rating if it is not required for the first cohort; do not present a failed submission as successful. | Rating requested/submitted/rejected, result known/unknown, retry count, durable readback status if enabled. |
+| FRP-045 — Passenger history/archive consumer | May be deferred if support staff can retrieve the authoritative order record by order ID. | History lookup failures and support-assisted recoveries. |
+| FRP-049, FRP-077 — Chat transport and concurrent message modal | May be deferred only if a tested phone/WhatsApp/dispatcher fallback is provided and the broken Chat control is not presented as working. | Contact fallback used, failed contact attempts, time to reach driver/passenger. |
+| FRP-044 — Waiting-time mutation business-error handling | Disable the waiting-time extension action until endpoint semantics are verified. | Attempted action, HTTP status, business result, displayed state after readback. |
+| FRP-040, FRP-085…089 — Multi-car/capacity reconciliation | Restrict the pilot to one verified active vehicle per driver if this restriction is enforceable. | Active vehicle ID, capacity used, capacity mismatch/rejected order. |
+| FRP-067…072 — App fare calculation/display details | Under the cash/offline-meter assumption, disable app quote/settlement paths not used by the pilot; still compare any displayed amount with the meter rule. | Currency, tariff/config version, amount source, displayed amount and meter-reported amount; never infer settlement from UI. |
+| FRP-018, FRP-019 and registration-specific upload items | Manually onboard drivers and verify documents outside the public app if self-registration is disabled. | Manual onboarding checklist and any accidental entry into the disabled flow. |
+| FRP-016, FRP-017, FRP-023, FRP-029, FRP-050 and other product/API decision items | Do not expose behavior whose intended semantics have not been approved. | Count attempts to enter unsupported actions and confirm they are blocked. |
+| FRP-116…118, FRP-126…127, FRP-139…140 — compatibility, metadata, build/docs hygiene | Usually deferred unless the deployed artifact or runtime proves a customer-facing or security impact. | Build/version identity, asset load failures, runtime compatibility errors. |
+| FRP-121…124, FRP-129…135 — dependency/supply-chain findings | Do not treat version matches alone as proven exploitation. Before production, refresh advisories and determine whether affected code is shipped, reachable and exposed; reachable critical/high-risk paths remain NO-GO. | Exact resolved package/version, advisory status/date, consumer path, reachability decision, deployed exposure. |
+
+This table is deliberately conditional. It is not permission to leave a feature visible while relying on an undocumented workaround.
+
+## 5. Operational severity and response policy
+
+The pilot severity is independent of the source P-level.
+
+| Severity | Event meaning | Immediate response | Pilot disposition |
+|---|---|---|---|
+| **S0 — Stop** | Wrong person/order authorization; incorrect PIN accepted; cross-account data exposure; leaked privileged credential; emulator mutates production; false boarding/finish success; materially wrong fare or corrupted terminal order state. | Stop the affected mode/operation immediately, preserve evidence, reconcile affected orders manually, and do not resume until the gate is revalidated. One occurrence is sufficient. | NO-GO for affected path. |
+| **S1 — Critical operational failure** | Core create/accept/board/start/finish/cancel path fails or hangs; duplicate command; order/driver state cannot be reconciled; GPS/dispatch unavailable without a safe fallback. | Alert pilot operator; use the documented manual recovery; inspect logs and backend readback before retrying. Pause the affected path if unresolved. | Pilot may continue only in unaffected modes with a verified fallback. |
+| **S2 — Degraded / recoverable** | Optional feature failure, recoverable display inconsistency, transient request failure, non-core upload or history problem with a working fallback. | Record every occurrence; recover the user; review daily and rank by rate and time lost. | PILOT + MONITOR. |
+| **S3 — Minor** | Cosmetic, metadata, non-blocking layout or low-impact performance issue. | Batch into the normal backlog; review weekly. | DEFERRED HARDENING. |
+
+**Override:** security, authorization, boarding, fare-integrity and irreversible order-state failures are S0 regardless of observed frequency. A low event count must never downgrade them.
+
+For S1/S2 prioritization, compare rates rather than raw counts:
+- failed operations / total attempts of that operation;
+- affected orders / total pilot orders;
+- affected drivers or sessions / active drivers or sessions;
+- median and p95 recovery time;
+- orders requiring manual intervention;
+- repeated occurrence by app version, backend version, tenant, order mode and device/platform.
+
+Do not invent numeric rate thresholds before the pilot cohort and expected volume are pinned. Collect denominators first; set thresholds in the pilot acceptance record with the operator.
+
+## 6. Existing logging capability and its limits
+
+The pinned frontend already has a useful four-part diagnostic model:
+
+- **RAW:** immutable technical facts with session/device IDs, app version, platform and optional order/driver IDs; current cap 3,000 records.
+- **Flow:** business-process events such as order creation, assignment, arrival, boarding, trip start/finish, cancellation, errors shown and location-source changes; current cap 400 steps.
+- **Decision:** order visibility decision matrices, snapshots and interaction timeline; current cap 1,500 records.
+- **Interface:** UI interaction log; current cap 250 entries.
+
+The journals share a session ID and are combined by `copyAndClearAllLogs`. Export includes volume/limit information and clears local buffers after successful copy/download. The current implementation stores these journals in browser localStorage and exports them manually; no central live pilot aggregation/alerting path was established by this frontend source review.
+
+**Consequence:** current logs can support a small, supervised pilot only if each device's bundle is collected before buffer rollover and reviewed. They do not, by themselves, provide fleet-wide live monitoring. The existing caps and localStorage availability must be checked; `volume.atLimit` must not be ignored.
+
+The existing Decision log's “facts, not conclusions” rule should be preserved. Record that a command timed out, a state changed, or a card disappeared; do not write interpretations such as “driver ignored order” or “backend accepted invalid PIN” unless the corresponding observed response/readback supports that fact.
+
+## 7. Minimum event contract for pilot monitoring
+
+Add a common envelope to pilot-relevant events, using the existing RAW/Flow/Decision session and trace correlation where possible:
+
+| Field | Meaning |
+|---|---|
+| `event` / `event_code` | Stable technical/business event, not a human diagnosis |
+| `problem_id` | Related FRP ID(s), where known |
+| `task_id` | Related FE-CH/FE-T ID, where known |
+| `occurred_at` | Client event timestamp; server timestamp should be added on ingestion |
+| `role`, `order_mode`, `operation` | Passenger/Driver/Operator; Standard/Voting/Offer; create/take/board/start/finish/cancel/etc. |
+| `outcome` | requested / succeeded / rejected / failed / timeout / unknown / recovered |
+| `error_class` | transport / HTTP / business-envelope / validation / timeout / authorization / state-conflict / GPS / storage |
+| `duration_ms`, `attempt_no` | Latency and retry/attempt number |
+| `state_before`, `state_after` | Observed state values where safe and available |
+| `app_version`, `frontend_sha`, `backend_version`, `tenant_config_version` | Reproducible deployed context |
+| `session_id`, `device_id`, `trace_id`, `order_id`, pseudonymous `driver_id` | Correlation; access controlled |
+| `recovered`, `recovery_action`, `recovery_duration_ms` | Whether and how the user/operation recovered |
+
+Do not log boarding PINs, passwords, auth objects, bearer tokens, raw secrets, full URL query strings, document contents, or unnecessary phone/address data. Avoid uploading raw GPS coordinates centrally unless a separately approved diagnostic need requires them. Existing sanitizers redact several secret-shaped keys but do not make arbitrary payloads automatically safe for central collection.
+
+### 7.1 Event families to implement or verify
+
+| Pilot operation | Events / evidence to capture | Existing base |
+|---|---|---|
+| Order create/search | request, response, created order ID, mode, latency, business result | Flow + RAW |
+| Driver order visibility | API response → selector → LIST_UI/MAP_UI; initial/changed/final decision; heartbeat; visible interaction steps | Decision tracker/matrix and interaction log already exist |
+| Take/assign/decline | requested, response, authoritative assignment readback, duplicate/retry and timeout | Flow + RAW; add explicit command result where absent |
+| Boarding PIN | attempt requested, accepted/rejected, backend response class, order-bound readback; never PIN value | Flow event family exists; verify every real caller writes it |
+| Start/finish/cancel | command requested/result, state before/after, idempotency identity hash, retry, timeout, readback | Flow + RAW; add missing per-action result correlation |
+| Passenger↔Driver sync | event/state version on both sides, refresh/reconnect, stale projection, time to converge | Flow + RAW |
+| GPS/dispatch | source, fix age, accuracy, permission/error, freshness, publish attempt/result, dispatch decision | RAW location log and Flow location events partly exist |
+| Fare | currency, tariff/config version, fare source (offline meter), rounding rule, displayed amount, discrepancy | Add a narrow fare audit event; no payment secrets |
+| Session/account boundary | login/logout/account switch, reset attempted/completed, counts of user-bound objects cleared | RAW lifecycle; add explicit reset outcome |
+| Upload/onboarding | file count, declared MIME, size, validation result, response ID present, privacy/ACL evidence status | Add event only if upload flow is in scope; never file bytes/name |
+| Optional Chat/Rating/History | request/result/readback, fallback used, recovery time | Flow has some rating/review events; verify exact result coverage |
+
+### 7.2 Collection and review loop
+
+For a small supervised pilot before central ingestion exists:
+
+1. Export the complete log bundle from every participating device at the end of each operating shift and immediately after every S0/S1 incident.
+2. Record the device/app version and operator's shift/order denominator; retain the original bundle before analysis.
+3. Check bundle volume and `atLimit`; if any journal reached its cap, mark the period's counts as incomplete.
+4. Link each observed event to its FRP/child ticket; separate raw event facts from the operator's severity/impact annotation.
+5. Review S0/S1 immediately; review S2 daily; batch S3 weekly.
+6. Before retrying a timed-out command, check authoritative order state to avoid duplicate actions.
+
+For a pilot that cannot reliably collect bundles from every device, add an authenticated server-side ingestion path before calling the system “monitored”. Do not mistake localStorage logs for centralized observability.
+
+## 8. Prioritization loop
+
+For each occurrence:
+
+1. **Detect:** identify the event and exact operation/order/session.
+2. **Classify:** assign S0–S3 based on the observed consequence, not the FRP's inherited P-level.
+3. **Contain:** disable the affected mode/action or use its approved manual fallback.
+4. **Measure:** count attempts and failures; calculate rate and recovery time.
+5. **Rank:** S0 first, then S1 by risk to core-order completion, then S2 by failure rate × affected users/orders × recovery time, then S3.
+6. **Fix:** link the event to one FRP and one implementation/evidence child ticket; avoid reopening a broad parent task for an unrelated symptom.
+7. **Verify:** require a code SHA, regression test, tenant/device acceptance and authoritative readback appropriate to the layer.
+8. **Reassess:** after a fix, compare the same metric and denominator; do not close based only on the absence of a new complaint.
+
+## 9. Decisions required to finalize admission
+
+The current audit can identify hard safety/security gates, but cannot make a final “pilot may start” decision without a pinned pilot profile. The following are the minimum scope decisions to record:
+
+- Which order modes are enabled on day one: Standard, Voting, Offer?
+- Are drivers pre-created/pre-approved, or can they self-register and upload documents?
+- Is dispatch dependent on live GPS, or is supervised manual dispatch an accepted fallback?
+- Are Chat, Rating, waiting-time extension, history and SOS enabled or hidden?
+- Are driver/passenger devices and browser sessions dedicated, or can accounts be switched/shared?
+
+Until these are recorded, conditional FRPs remain conditional NO-GO or OUT OF PILOT SCOPE; do not mark them “pilot allowed” by assumption.
+
+## 10. Stage 59 disposition
+
+**Pilot-oriented triage framework and initial gate map: COMPLETE AS A PROPOSAL.**  
+**Final admission decision: OPEN**, pending the pilot profile, authoritative backend/tenant/deployment evidence and physical-device acceptance.  
+**Central live telemetry: NOT ESTABLISHED** by the inspected frontend logging implementation.  
+**Application changes: NONE. Tests executed in this stage: NONE.**
+
+This stage supersedes “continue with a full FRP inventory” as the immediate next step. The next work is to pin the pilot profile, convert conditional dispositions into final admission decisions, and instrument only the events required to observe accepted residual risks.
