@@ -163,3 +163,18 @@ See [Stage 59 — pilot readiness and observability](./59-pilot-readiness-and-ob
 - a minimum event contract and pilot review loop.
 
 **Current decision:** no overall pilot approval is made. Final admission requires the pilot profile and authoritative backend, tenant, deployment and physical-device evidence. Existing frontend logs are local/manual and are not fleet-wide live monitoring.
+
+
+## K. Pilot admission refinement — 2026-12-08
+
+The product owner clarified the first-month business scope. This section supersedes broader Stage 59 security/privacy/identity admission language where inconsistent.
+
+- The platform allocates demand to an available vehicle; it does not police the legal identity or driving-document compliance of the person at the wheel. Driver-person matching is not a pilot gate.
+- Prompt vehicle allocation is the business objective; a particular named driver is generally not material to the passenger.
+- Passenger personal-data exposure is not a standalone NO-GO criterion for this pilot. Record it as hygiene unless it concretely enables live order manipulation/service disruption or a mandatory legal launch condition is established.
+- Commission and subscription are inactive for the first month and are excluded from pilot gates. Cash settlement remains outside the app. Offer terms remain critical only insofar as they affect pre-pickup vehicle selection.
+- Security/authorization is NO-GO only for demonstrated or deployment-relevant paths that can corrupt/divert/false-confirm live pre-pickup orders, materially create fake demand or disrupt the live service, expose credentials capable of those actions, or create a concrete safety/mandatory legal launch issue.
+- Generic identity, privacy, client route-guard, localStorage token-storage, upload/document, CI trace or public-artifact findings are not automatically NO-GO. Require a concrete pilot-relevant capability and consequence.
+- Emulator/test controls are NO-GO only if they can mutate or disrupt the live pilot environment. A credential/key or artifact without that capability is not sufficient.
+
+No original finding is deleted or marked technically fixed. Only its pilot admission disposition is narrowed. Stage 59 section 9 is the detailed controlling policy. No application source or tests were changed.
