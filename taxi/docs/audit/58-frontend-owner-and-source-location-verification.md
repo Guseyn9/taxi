@@ -93,7 +93,7 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| First source-location tranche | 10 child tickets verified; FE-CH-007 and remaining tickets still open |
+| Source-location verification | 23 child tickets reviewed; 18 exact and 5 partial (FE-CH-009, FE-CH-018…020, FE-CH-023); FE-CH-024…084 remain open |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
