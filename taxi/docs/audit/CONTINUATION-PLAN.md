@@ -95,7 +95,7 @@ The initial inventory counted 626 source files, 51 source test files and 12 Play
 
 **Updated 2026-12-06:** Work package A1 and A2 are complete against the pinned source SHA `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. A2 evidence is recorded in [the current execution checkpoint](./FRONTEND-TRACK1-CURRENT-BASELINE-AND-EXECUTION-EVIDENCE.md#9-a2-completed--exact-pinned-source-execution-evidence-2026-12-06).
 
-The next planned item is A3: Playwright against the explicitly selected test tenant. The repository E2E README documents the `gruzvill` tenant and shared test accounts, but the exact backend version and current authorization to use those live shared accounts have not been confirmed for a new run. Do not start A3 until those are pinned and the shared-backend queue is clear. No E2E run was started in this checkpoint.
+The next planned item remains A3: Playwright against the documented `gruzvill` tenant. On 2026-12-08 the user authorized use of the documented shared test-account scope. The repository pins the API base URL and describes the real test-account roles and live-mutating setup/action/readback/cleanup behavior. The backend deployment version (commit/release/build/deployment ID) remains unknown, and the existing E2E workflow has no `workflow_dispatch` trigger. A3 has not been run. The recorded facts and remaining gate are in [A3 tenant and run-readiness checkpoint](./FRONTEND-TRACK1-A3-TENANT-AND-RUN-READINESS.md).
 
 A4 has a partial source/config and historical-log review; run #178's seven-day artifact is expired and cannot be inspected. See [Playwright artifact privacy/retention review](./FRONTEND-TRACK1-PLAYWRIGHT-ARTIFACT-RETENTION-REVIEW.md). A5 and A6 remain open.
 
@@ -272,9 +272,18 @@ Verify the current branch HEAD before Stage 58; do not assume this checkpoint re
 |---|---|---|
 | A1 — pin source baseline | COMPLETE | `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; no source drift from the audit baseline. |
 | A2 — Jest, TypeScript, production build | COMPLETE | Exact-SHA Actions run #5; Jest 51 suites / 412 tests passed, `tsc --noEmit` passed, and the Vercel-configured production build passed. Raw evidence and build hashes retained in artifact `audit-a2-pinned-47634795785-1`. |
-| A3 — selected-tenant Playwright | NOT STARTED | E2E README documents gruzvill and shared accounts, but the exact backend version and explicit current authorization/scope for a new live run are not pinned. Do not run against shared live backend until resolved. |
+| A3 — selected-tenant Playwright | PREPARATION RECORDED / NOT STARTED | User authorization to use the documented shared test-account scope was received 2026-12-08. E2E README pins tenant label `gruzvill`, API base `https://ibronevik.ru/taxi/c/gruzvill/api/v1`, account roles and live-mutating test behavior. Backend commit/release/build/deployment identity remains unavailable; see [A3 tenant and run-readiness checkpoint](./FRONTEND-TRACK1-A3-TENANT-AND-RUN-READINESS.md). |
 | A4 — trace/report privacy and retention | PARTIAL / OPEN | Pinned config and run #178 logs reviewed. Other scenario traces are documented as containing session tokens; run #178 uploaded 34 files but its seven-day artifact has expired, so binary contents and ACLs could not be inspected. |
 | A5 — close identified test gaps | IDENTIFICATION COMPLETE / IMPLEMENTATION OPEN | Eight required regression areas mapped to existing Jest/E2E coverage and missing assertions in `FRONTEND-TRACK1-A5-TEST-GAP-MATRIX.md`. New tests belong on an approved implementation branch; audit branch remains documentation-only. |
 | A6 — no-retry stability | OPEN | Requires deterministic isolation and coordination with the shared backend; run #178 had two flaky retries. |
 
 A2's initial build with default GitHub `CI=true` failed on warning-as-error behavior. The successful retry used the exact build command from pinned `taxi/vercel.json` with `CI=false`; build completed with warnings. The `npm ci` audit summary reported 175 vulnerabilities (7 low, 109 moderate, 49 high, 10 critical); this is a dependency-audit observation for Stage 28, not a reason to rewrite lockfiles in the audit branch.
+
+
+## Stage 58 continuation checkpoint — 2026-12-08
+
+Stage 58 has started. The recursive repository tree at the checked audit HEAD contains no `CODEOWNERS`, `OWNERS`, `MAINTAINERS` or contributor ownership manifest; the repository does not expose an implementation-team roster in the inspected files. Named implementation owners therefore remain unassigned. Ten child-ticket locations have been checked against the pinned source SHA, with one additional child (FE-CH-007) still needing its precise location and the remaining FE-CH-012…084 not yet verified. No application source, tests, CI or deployment files were changed. See [Stage 58 report](./58-frontend-owner-and-source-location-verification.md).
+
+### Next step — continue Stage 58
+
+Continue exact source-path/symbol/line verification for FE-CH-007 and FE-CH-012…084 against `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`. Do not assign named owners without an implementation-team roster or explicit CODEOWNERS evidence. Reconcile the completed mappings into the child-ticket register and closure matrix only after all child tickets have been checked.
