@@ -200,9 +200,34 @@ These are version/advisory matches, not proof that every vulnerable code path is
 
 **Severity: Low / compliance review**
 
-**Observed:** 907 of 2,124 lockfile package entries do not carry a `license` field in the lock metadata. This includes packages where npm metadata may be absent or declared through a LICENSE file rather than the lockfile field.
+**Observed:** the npm lockfile v3 `packages` object contains 2,124 records: 2,121 versioned dependency-package records, two local-link records (`react-dev-utils` and `react-leaflet-fullscreen-plugin`), and the root-project record (`packages[""]`). The 907 records without a `license` field consist of 904 versioned dependency records, both local-link records, and the root-project record. Thus, among the 2,121 versioned dependency packages, 1,217 have an explicit `license` field and 904 do not.
 
-**Impact:** automated license reporting based only on lockfile metadata may classify packages as unknown. This is not evidence that 905 packages are unlicensed or non-compliant.
+The raw `license` field values among the 2,121 versioned dependency packages are:
+
+| Lockfile `license` value | Package records |
+|---|---:|
+| `MIT` | 974 |
+| `ISC` | 102 |
+| `BSD-3-Clause` | 60 |
+| `Apache-2.0` | 30 |
+| `BSD-2-Clause` | 28 |
+| `0BSD` | 7 |
+| `Unlicense` | 3 |
+| `(MIT OR CC0-1.0)` | 3 |
+| `Hippocratic-2.1` | 2 |
+| `CC0-1.0` | 2 |
+| `Python-2.0` | 1 |
+| `CC-BY-4.0` | 1 |
+| `BSD` | 1 |
+| `MIT License` | 1 |
+| `(AFL-2.1 OR BSD-3-Clause)` | 1 |
+| `(BSD-3-Clause OR GPL-2.0)` | 1 |
+| **No `license` field** | **904** |
+| **Total versioned dependency packages** | **2,121** |
+
+The table preserves the lockfile's raw values; it does not normalize SPDX expressions or make a legal compatibility determination. The 907/2,124 total-record count and the 904/2,121 versioned-dependency count use different denominators and are not contradictory.
+
+**Impact:** automated license reporting based only on lockfile metadata may classify packages as unknown. A missing field is not evidence that a package is unlicensed or non-compliant; license information may instead be available in package metadata or bundled LICENSE/NOTICE files.
 
 **Recommendation:** generate a license inventory from resolved package metadata and package contents, manually review unknown/proprietary/copyleft licenses, and retain an approved-license policy and attribution bundle for distribution.
 
