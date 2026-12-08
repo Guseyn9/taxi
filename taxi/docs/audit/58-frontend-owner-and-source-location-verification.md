@@ -85,6 +85,21 @@ Where the source report or current retrieval only identifies a broad report/scre
 | FE-CH-030 | FRP-049 | `taxi/src/components/Chat/Toggler.tsx:32–54` builds the chat identity and opens the surface; `taxi/src/components/Chat/index.tsx:98–108,175–187` opens/sends through `chatGateway`; `taxi/src/platform/adapters/LegacyChatGateway.ts:8–48` uses the separate WebSocket service | Exact UI/gateway path verified |
 | FE-CH-031 | FRP-050 | `taxi/src/components/modals/PassengerSosModal.tsx:7–8,80–85` calls the SOS helper; `taxi/src/tools/passengerSos.ts:1–29` validates the cancel result; `taxi/src/platform/adapters/LegacyPassengerGateway.ts:75–80,179–188` maps cancellation to the existing legacy cancel mutation | Exact SOS-to-cancellation path verified |
 
+### Additional source locations — FE-CH-032…039 (security and runtime trust boundaries)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-032 | FRP-007 | `taxi/src/API/index.ts:650,718–728`: browser source contains the OpenRouteService token and sends it in the request Authorization header | Exact source location verified |
+| FE-CH-033 | FRP-051 | `taxi/src/state/user/sagas.ts:62–121,202–204` persists/restores the API token pair in localStorage; `taxi/src/state/user/reducer.ts:58–80` handles logout token state | Exact persistence locations verified |
+| FE-CH-034 | FRP-052 | `taxi/src/config/env.js:59–95` injects all `REACT_APP_*` values into client DefinePlugin data; `taxi/src/platform/adapters/FsmTaxiCommandTransport.ts:34–36,109–124`, `FsmOrderSnapshotTransport.ts:55,283–309`, and `FsmDriverSnapshotTransport.ts:76,335–363` read and use the shared FSM token | Exact source regions verified; Stage 57 P0 priority preserved unchanged |
+| FE-CH-035 | FRP-053 | `taxi/src/platform/adapters/FsmOrderSnapshotTransport.ts:270–290` and `taxi/src/platform/adapters/FsmDriverSnapshotTransport.ts:325–343` add the configured token to the WebSocket URL query parameter | Exact source locations verified |
+| FE-CH-036 | FRP-054 | `taxi/src/API/auth.ts:171–188` logs the complete Google auth input object before the token exchange | Exact source location verified |
+| FE-CH-037 | FRP-056 | `taxi/src/components/JSONForm/JSONFormElement.tsx:185–201` renders the computed checkbox label through `dangerouslySetInnerHTML` | Exact source location verified |
+| FE-CH-038 | FRP-057 | `taxi/src/config.ts:16–29,36–67` constructs and loads the remote tenant JavaScript URL from the selected config name and persists that name | Exact source location verified |
+| FE-CH-039 | FRP-059 | `taxi/src/components/modals/MessageModal.tsx:94–97,130–136` reads tenant support values, applies an email heuristic and calls `window.open` | Exact source location verified |
+
+The P0 classification of FRP-052 remains intact. This location pass confirms the browser-side injection/use path; it does not establish which token value is configured in any deployed environment or its actual backend privileges.
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -106,13 +121,13 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 31 child tickets reviewed; 25 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-032…084 remain open |
+| Source-location verification | 39 child tickets reviewed; 33 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-040…084 remain open |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-032…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-040…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
