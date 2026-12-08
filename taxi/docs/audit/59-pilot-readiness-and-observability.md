@@ -258,3 +258,55 @@ The platform does not need to prove that the named driver matches a passenger ex
 S0/stop is reserved for a demonstrated live-pilot event that corrupts or diverts pre-pickup allocation, permits unauthorized live mutation/disruption, creates a concrete safety issue, or breaches a mandatory pilot launch condition. Remove blanket S0 treatment for generic identity, cross-account privacy, personal-data exposure, boarding-code registration and financial-accounting concerns. An event must state the affected live operation and business consequence; labels such as “authorization weakness” or “data isolation” alone are insufficient.
 
 This refinement changes pilot admission disposition only. It does not erase source findings, change their original FRP IDs/P-levels/evidence grades, or claim that the underlying implementation is fixed. No application code or tests are changed by this documentation update.
+
+## Stage 60 — first-order verification and driver trust
+
+### 60.1 Business risk
+
+Fake demand is a direct threat to driver trust in the service, not merely a generic abuse or security concern. It wastes driver time and damages confidence in the order-allocation mechanism in each pilot mode:
+
+- **Standard:** a driver accepts or acts on an order for a passenger who does not exist.
+- **Offer:** a driver spends time evaluating the request and preparing an offer for nonexistent demand.
+- **Voting:** drivers spend time competing or making a selection decision against a fictitious passenger request. Repeated incidents can make drivers stop trusting the mechanism itself.
+
+Because all three modes are in the first pilot, fake-demand prevention applies to all three. A control that protects only Standard orders is insufficient.
+
+### 60.2 First-order WhatsApp verification — pilot baseline
+
+For a new customer account, require confirmation of the account's phone number through a one-time code sent via WhatsApp before the account's first order becomes visible to drivers or enters any driver-facing allocation flow.
+
+The required sequence is:
+
+1. A new account submits its first order.
+2. The service holds the order in an unverified state; it is not published to drivers and does not enter Standard dispatch, Voting or Offer.
+3. The customer receives a one-time WhatsApp verification code for the phone number associated with the account.
+4. On successful code verification, the account is marked as phone-verified and the held order may proceed through its selected mode.
+5. Subsequent orders from that verified account do not require another code under normal conditions.
+
+The verification must be enforced by the backend, not merely by hiding a button or order card in the frontend. A client must not be able to publish, vote on, offer against, accept or otherwise expose an unverified first order by calling an API directly.
+
+### 60.3 Minimum abuse controls and operational handling
+
+- Expire verification codes and limit incorrect attempts and resend frequency.
+- Prevent parallel unverified first-order submissions from bypassing the verification gate for the same account/phone.
+- Bind successful verification to the intended account and phone number; do not accept a code issued for another account or number.
+- Do not log the code itself. Record only non-secret outcomes and timing needed to diagnose delivery, expiry, failed attempts and successful verification.
+- Give the pilot operator a way to record/report suspected fake orders and review repeated incidents by account/phone and order mode, using appropriately limited access.
+- A verified phone number is evidence of access to that number, not proof that every subsequent order is genuine. Keep operator reporting and proportionate abuse controls available for verified accounts too.
+
+WhatsApp delivery failure must not silently bypass verification. The order remains unpublished until verification succeeds; the operational recovery procedure must be explicit before launch. Do not require verification on every order by default, because that adds avoidable friction to repeat customers and slows dispatch.
+
+### 60.4 Pilot disposition and evidence
+
+**Pilot disposition: NO-GO for publishing an unverified first order.** The gate applies to Standard, Voting and Offer. The exact verification provider is WhatsApp, as selected for this pilot policy.
+
+Before admission, verify with backend/API evidence that:
+- an unverified first order is held and invisible to every driver-facing list, feed, notification and candidate-selection path;
+- direct API calls cannot bypass the hold or cause Voting/Offer participation;
+- successful verification releases only the intended order/account;
+- a verified account can place a repeat order without another code under normal conditions;
+- expiry, wrong-code, retry and resend limits work;
+- logs and diagnostics never contain the OTP value.
+
+This is a documentation-level pilot requirement, not evidence that the mechanism is already implemented. No application source, backend source or tests were changed in this stage.
+
