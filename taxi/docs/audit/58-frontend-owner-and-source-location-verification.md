@@ -133,6 +133,21 @@ The P0 classification of FRP-052 remains intact. This location pass confirms the
 
 The credential-bearing source paths above are documented without reproducing any usernames, passwords, tokens or account identifiers. The Stage 57 priority labels, including conditional P0/P1 gates, remain unchanged.
 
+### Additional source locations — FE-CH-056…063 (CI artifacts, public files and dependency metadata)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-056 | FRP-102 | `.github/workflows/e2e.yml:85–103` installs dependencies and runs Playwright; no dependency-advisory/audit step is defined in this workflow | Exact workflow boundary verified |
+| FE-CH-057 | FRP-113 | `taxi/playwright.config.ts:20–55,130–150` sets failure traces by default and selectively disables them for some projects; `.github/workflows/e2e.yml:120–126` uploads artifacts with `if: always()` and seven-day retention | Exact trace/artifact paths verified |
+| FE-CH-058 | FRP-114 | The pinned `taxi/public/` tree includes development/configuration files such as `.editorconfig`, `.eslintrc.json`, `.vercelignore` and multiple `FIX_REPORT_*.txt` files; e.g. `taxi/public/FIX_REPORT_GRUZVILL_OFFER_COMMENT_ERROR.txt` | Exact public-directory locations verified |
+| FE-CH-059 | FRP-125 | `taxi/.gitignore:16–26` ignores selected local environment files and `.env.e2e.local`, but does not use a general `.env`/`.env.*` exclusion | Exact ignore-rule region verified |
+| FE-CH-060 | FRP-121 | `taxi/lib/react-dev-utils/package.json:1–18,45–89` declares upstream Create React App repository metadata, a `gitHead` value and package dependencies; no in-repository maintenance owner/provenance record was found | Exact package metadata verified; ownership/provenance remains unestablished |
+| FE-CH-061 | FRP-122 | `taxi/package.json` and `taxi/package_fixed.json` are parallel manifest-like files with the same package name/version and dependency sections | Exact duplicate-manifest locations verified |
+| FE-CH-062 | FRP-123 | `taxi/package-lock.json` v3 contains six package entries marked `hasInstallScript` among 2,121 dependency entries; the relevant package paths include `@parcel/watcher`, `core-js`, `es5-ext`, `fsevents` and nested `fsevents` entries | Exact lockfile evidence verified |
+| FE-CH-063 | FRP-124 | `taxi/package-lock.json` contains 2,121 dependency package entries; 906 entries have no `license` field in the lockfile package metadata | Exact lockfile evidence verified |
+
+The package-lock counts above were computed from the JSON at the pinned source SHA, not inferred from the earlier report. Missing a lockfile `license` field is a metadata gap; it is not by itself a legal conclusion about the underlying package license.
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -154,13 +169,13 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 55 child tickets reviewed; 49 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-056…084 remain open |
+| Source-location verification | 63 child tickets reviewed; 57 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-064…084 remain open |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-056…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-064…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
