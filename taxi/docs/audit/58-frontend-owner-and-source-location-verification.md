@@ -148,6 +148,44 @@ The credential-bearing source paths above are documented without reproducing any
 
 The package-lock counts above were computed from the JSON at the pinned source SHA, not inferred from the earlier report. Missing a lockfile `license` field is a metadata gap; it is not by itself a legal conclusion about the underlying package license.
 
+### Additional source locations — FE-CH-064…070 (dependency lockfile findings)
+
+The following locations were verified in `taxi/package-lock.json` at the pinned baseline. The package paths and versions below are lockfile evidence; advisory applicability was inherited from the Stage 57 source reports and was not independently re-scored in this ownership/location pass.
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-064 | FRP-129 | `taxi/package-lock.json:23874+` — `node_modules/webpack-dev-server`, version `5.2.0` | Exact lockfile package/version verified |
+| FE-CH-065 | FRP-130 | `taxi/package-lock.json:17836+` — `node_modules/postcss`, version `8.5.2` | Exact lockfile package/version verified |
+| FE-CH-066 | FRP-131 | `taxi/package-lock.json:16846+` — `node_modules/minimatch`, version `3.0.4` | Exact lockfile package/version verified |
+| FE-CH-067 | FRP-132 | `taxi/package-lock.json:551+` — `lib/react-dev-utils/node_modules/loader-utils`, version `1.2.3` | Exact nested package/version verified |
+| FE-CH-068 | FRP-133 | `taxi/package-lock.json:297+` — `lib/react-dev-utils/node_modules/cross-spawn`, version `7.0.1` | Exact nested package/version verified |
+| FE-CH-069 | FRP-134 | `taxi/package-lock.json:6604+` — `node_modules/axios`, version `0.21.4` | Exact package/version verified |
+| FE-CH-070 | FRP-135 | `taxi/package-lock.json:16699+` — `node_modules/micromatch`, version `3.1.10` | Exact package/version verified |
+
+### Additional source locations — FE-CH-071…077 (deployment and browser delivery)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-071 | FRP-104 | `taxi/vercel.json:2` sets `WEBPACK_SKIP_MINIFY=true`; `taxi/config/webpack.config.js:177–182` disables production minimization when that variable is true | Exact build/config path verified |
+| FE-CH-072 | FRP-105 | `taxi/vercel.json:4–10` declares `Access-Control-Allow-Origin` with a trailing slash | Exact config line verified |
+| FE-CH-073 | FRP-106 | `taxi/vercel.json:4–63` declares CORS and cache headers but no CSP, HSTS, X-Content-Type-Options, Referrer-Policy or Permissions-Policy headers | Exact config boundary verified; deployment-level headers still need runtime confirmation |
+| FE-CH-074 | FRP-107 | Duplicate `vercel.json` files exist at `taxi/vercel.json`, `taxi/public/vercel.json`, `taxi/src/vercel.json` and `taxi/scripts/vercel.json`; `taxi/scripts/build.js:196–202` copies the public directory into build output | Exact duplicate/copy locations verified |
+| FE-CH-075 | FRP-108 | `taxi/public/service-worker.js:1–22` deletes all CacheStorage entries and unregisters itself; `taxi/src/appCache.ts:260–305` separately deletes app caches and unregisters legacy workers | Exact cleanup paths verified |
+| FE-CH-076 | FRP-109 | `taxi/public/external-analytics-guard.js:38–80,119–145` monkey-patches fetch, sendBeacon, XHR and DOM insertion primitives | Exact script locations verified |
+| FE-CH-077 | FRP-110 | `taxi/vercel.json:32–46` assigns long-lived cache headers to static/assets/mock paths; related entries continue through line 53 | Exact cache-policy region verified |
+
+### Additional source locations — FE-CH-078…084 (public map data and release metadata)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-078 | FRP-115 | `taxi/public/mock/agadir.json` is the public map-data payload; `taxi/src/API/way.ts:12–14,25–27` loads `/mock/agadir.json` and `/mock/agadir.osm` | Exact asset/consumer locations verified |
+| FE-CH-079 | FRP-116 | `taxi/package.json:56` declares Leaflet `^1.9.4`; `taxi/public/index.html:25–28` references Leaflet CSS/JS `1.6.0` | Exact version mismatch verified |
+| FE-CH-080 | FRP-117 | `taxi/public/manifest.json:1–26` retains `React App` and `Create React App Sample` identity | Exact manifest lines verified |
+| FE-CH-081 | FRP-126 | `taxi/src/constants.ts:1` uses app name `taxi-web`; `taxi/package.json:1–4` version is `0.1.20`; `taxi/src/version.json:2` is `0.1.22`; manifest name remains default | Exact release-surface locations verified |
+| FE-CH-082 | FRP-127 | `taxi/pre-build.js:6–20` rewrites `src/version.json` buildTimestamp; `taxi/package.json:108–118` invokes it through build/start lifecycle scripts | Exact mutation/lifecycle path verified |
+| FE-CH-083 | FRP-139 | `taxi/public/custom-ui-fixes.css` and `taxi/public/custom-ui-fixes.js` are present in the public tree; `taxi/scripts/build.js:196–202` copies all public files to build output | Exact asset/copy paths verified |
+| FE-CH-084 | FRP-140 | `taxi/readme.md:1–4` requires Node.js up to v14; `taxi/package.json:232–234` declares `engines.node: 24.x` | Exact conflicting documentation/engine declarations verified |
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -169,13 +207,13 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 63 child tickets reviewed; 57 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-064…084 remain open |
+| Source-location verification | 84 child tickets reviewed; 78 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); source-location pass covers all 84 |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-064…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Resolve the six partial mappings (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027) with full call-graph/field-level checks; then cross-check tests for all 84 tickets against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
