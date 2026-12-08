@@ -153,6 +153,8 @@ Stage 58 evidence pass is complete. No CODEOWNERS/ownership manifest or implemen
 
 The immediate objective is not to close every FRP before pilot. It is to identify hard blockers, conditional feature gates and residual risks that can be accepted only with an enforceable fallback and occurrence logging. Original FRP priorities are unchanged.
 
+**Pilot scope decision (2026-12-08):** Standard, Voting and Offer are all in scope. Voting is critical to pilot success and is the principal current offline method used by the target audience for urban trips. FRP-003 is a mandatory NO-GO gate; it cannot be bypassed by disabling Voting. FRP-065 mode classification is mandatory across all three modes. Voting create, candidate selection, follow-up confirmation and authoritative assignment must be observed as distinct outcomes.
+
 See [Stage 59 — pilot readiness and observability](./59-pilot-readiness-and-observability.md) for:
 - initial NO-GO and CONDITIONAL NO-GO gates for identity, boarding, lifecycle, location, fare, production credentials/emulator isolation, trust boundaries, uploads and deployment;
 - features that may be disabled or operated with a verified fallback;
