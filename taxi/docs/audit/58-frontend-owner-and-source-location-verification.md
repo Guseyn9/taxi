@@ -227,3 +227,15 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 The additional locations above were fetched from the exact baseline commit SHA. For FE-CH-018…020 and FE-CH-023, the report identifies relevant source boundaries but does not establish all reset fields, prove the absence of every ordinary GPS publisher, or complete the emulator GPS sampler's symbol-level trace; those entries remain partial and must not be treated as fully verified.
 
 
+
+
+## 8. Audit-branch isolation verification
+
+A Git tree comparison was performed after the Stage 58 documentation updates:
+
+- Audit branch HEAD: `eb48f028382c40df49172c97cdad646f7fe50f01`; root tree `19cae924f90af61bb7407e117951ebc95a6f48f8`.
+- Pinned `main` HEAD: `8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`; root tree `d3431925a3de3f1bdddbdc3e63936c552ebfa563`.
+- Changed blob paths: 77 total — 76 under `taxi/docs/audit/` and one audit-only workflow, `.github/workflows/audit-a2-pinned.yml`.
+- Changed blob paths outside audit documentation and that isolated audit workflow: **0**.
+
+This confirms that the Stage 58 work and prior audit additions have not modified application source, production build configuration, or the shared E2E workflow. The audit workflow is isolated from production application behavior.
