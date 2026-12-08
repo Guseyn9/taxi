@@ -63,6 +63,15 @@ Where the source report or current retrieval only identifies a broad report/scre
 | FE-CH-018 | FRP-038 | `taxi/src/state/user/sagas.ts:175–185`, `taxi/src/state/user/reducer.ts:58–80`, `taxi/src/state/orders/reducer.ts`, and `taxi/src/state/clientOrder/reducer.ts` are the auth/domain reset boundaries identified by Stages 21/22/39 | Relevant files verified; per-field reset mapping remains partial |
 | FE-CH-019 | FRP-039 | `taxi/src/pages/Passenger/index.tsx`, `taxi/src/components/PassengerLiveOrder/index.tsx`, `taxi/src/components/MiniOrders/index.tsx`, `taxi/src/state/orders/sagas.ts`, and `taxi/src/state/clientOrder/reducer.ts` form the selected/active order restoration path identified by Stage 19/21 | Relevant files verified; exact per-field reload sequence remains partial |
 
+### Additional source locations — FE-CH-020…023 (GPS and location)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-020 | FRP-090 | Stage 41 reports no source-visible ordinary non-emulator Driver publisher. Relevant inspected boundaries include `taxi/src/state/geolocation/sagas.ts:84–105`, `taxi/src/API/location.ts:7–15`, and Driver activation gates in `taxi/src/pages/Driver/index.tsx:155–175` | Partial: absence claim needs a complete call-graph search; the identified location flow is not itself proof that no other publisher exists |
+| FE-CH-021 | FRP-091 | `taxi/src/state/geolocation/sagas.ts:84–105` stores success and leaves the prior selector value untouched on failure; `taxi/src/tools/utils.ts:619–631` performs the browser GPS read; `taxi/src/pages/Driver/Map.tsx:122,324–332,420–435` stores and later reads persisted map/demo positions | Exact source mechanisms verified; persisted demo-position freshness is not checked in the shown reader |
+| FE-CH-022 | FRP-092 | `taxi/src/API/location.ts:7–15` serializes only latitude/longitude; `taxi/src/tools/convert.ts:8–21` parses driver `l_datetime`; Stage 42 traces the snapshot consumer path | Exact request/parse regions verified; backend persistence/freshness semantics remain external |
+| FE-CH-023 | FRP-093 | Emulator/map position state is concentrated in `taxi/src/pages/Driver/Map.tsx` (including persisted state around lines 379–445 and active map state around lines 777–852) | Partial: the complete sampler/update path and stale-point failure branch still need symbol-level tracing |
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -90,7 +99,7 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-020…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-024…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
@@ -101,4 +110,6 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 
 ### Verification note
 
-The additional locations above were fetched from the exact baseline commit SHA. For FE-CH-018 and FE-CH-019, the report identifies the relevant state-boundary files but does not yet establish every persisted field or every reload transition at symbol-level granularity; those entries remain partial and must not be treated as fully verified.
+The additional locations above were fetched from the exact baseline commit SHA. For FE-CH-018…020 and FE-CH-023, the report identifies relevant source boundaries but does not establish all reset fields, prove the absence of every ordinary GPS publisher, or complete the emulator GPS sampler's symbol-level trace; those entries remain partial and must not be treated as fully verified.
+
+
