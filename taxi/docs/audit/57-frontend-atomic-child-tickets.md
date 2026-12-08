@@ -149,7 +149,7 @@
 - **Source observation(s):**
 1. DRV-ACT-07 optimistic driver cancellation; TERM-24-01 navigate before command resolves
 - **Acceptance evidence:** Correct the observed frontend behavior; add a regression test covering success, failure and relevant boundary input.
-- **Existing test-path disposition (pinned baseline):** `taxi/src/tools/driverSelfCancel.test.ts`; `DriverMapGateway.test.js`; `taxi/e2e/trip-interruption.spec.ts` — Guarded helper and cancellation journeys are covered; modal's fire-and-forget request/navigation sequence is not directly tested
+- **Existing test-path disposition (pinned baseline):** `taxi/src/tools/driverSelfCancel.test.ts`; `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`; `taxi/e2e/trip-interruption.spec.ts` — Guarded helper and cancellation journeys are covered; modal's fire-and-forget request/navigation sequence is not directly tested
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-026; it does not close sibling FRPs in FE-T010 or any separate backend/deployment gate.
 
@@ -165,7 +165,7 @@
 - **Source observation(s):**
 1. FLOW-01, PI-07, TERM-24-04, UI-37-01 same Map Finish failure path
 - **Acceptance evidence:** Demonstrate the unsafe path is removed or constrained; run hostile-input/negative tests and inspect emitted bundle/runtime behavior where relevant.
-- **Existing test-path disposition (pinned baseline):** `taxi/e2e/trip-finish.spec.ts`; `DriverMapGateway.test.js` — Successful Finish is covered; Map Finish rejection followed by navigation/context closure is not
+- **Existing test-path disposition (pinned baseline):** `taxi/e2e/trip-finish.spec.ts`; `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js` — Successful Finish is covered; Map Finish rejection followed by navigation/context closure is not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-027; it does not close sibling FRPs in FE-T010 or any separate backend/deployment gate.
 
@@ -181,7 +181,7 @@
 - **Source observation(s):**
 1. FLOW-04 independently implemented lifecycle handlers across detailed Order page, map primary action and CardModal
 - **Acceptance evidence:** Define the accepted boundary and operation contract; add contract tests for every supported caller/path.
-- **Existing test-path disposition (pinned baseline):** `DriverMapGateway.test.js`; `DriverCommandCompletionWaiter.test.js`; `taxi/e2e/driver-boarding.spec.ts`, `trip-finish.spec.ts`, `trip-interruption.spec.ts` — Gateway/command and selected lifecycle journeys are covered; no CardModal component test or cross-caller parity contract test
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`; `taxi/src/platform/adapters/__tests__/DriverCommandCompletionWaiter.test.js`; `taxi/e2e/driver-boarding.spec.ts`, `taxi/e2e/trip-finish.spec.ts`, `taxi/e2e/trip-interruption.spec.ts` — Gateway/command and selected lifecycle journeys are covered; no CardModal component test or cross-caller parity contract test
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-030; it does not close sibling FRPs in FE-T010 or any separate backend/deployment gate.
 
@@ -229,7 +229,7 @@
 - **Source observation(s):**
 1. LIFE-34-01/02 lifecycle command boundary and mode-specific transition branches
 - **Acceptance evidence:** Define the accepted boundary and operation contract; add contract tests for every supported caller/path.
-- **Existing test-path disposition (pinned baseline):** `taxi/src/tools/driverBoarding.test.ts`; `DriverMapGateway.test.js`; `DriverBoardingCommandPath.test.js`; `DriverBoardingProjection.test.js`; `DriverCommandCompletionWaiter.test.js`; `taxi/e2e/driver-boarding.spec.ts`, `voting-order.spec.ts` — Boarding and command completion have focused coverage; full authoritative transition parity across Standard/Voting/Offer remains external/integration work
+- **Existing test-path disposition (pinned baseline):** `taxi/src/tools/driverBoarding.test.ts`; `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`; `taxi/src/platform/adapters/__tests__/DriverBoardingCommandPath.test.js`; `taxi/src/platform/adapters/__tests__/DriverBoardingProjection.test.js`; `taxi/src/platform/adapters/__tests__/DriverCommandCompletionWaiter.test.js`; `taxi/e2e/driver-boarding.spec.ts`, `taxi/e2e/voting-order.spec.ts` — Boarding and command completion have focused coverage; full authoritative transition parity across Standard/Voting/Offer remains external/integration work
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-073; it does not close sibling FRPs in FE-T010 or any separate backend/deployment gate.
 
@@ -245,7 +245,7 @@
 - **Source observation(s):**
 1. UI-37-02 Start rejection; UI-37-04 along-the-way failures suppressed
 - **Acceptance evidence:** Correct the observed frontend behavior; add a regression test covering success, failure and relevant boundary input.
-- **Existing test-path disposition (pinned baseline):** `DriverMapGateway.test.js`; `DriverCommandCompletionWaiter.test.js`; `taxi/e2e/trip-finish.spec.ts`, `trip-interruption.spec.ts`, `passenger-driver-flow.spec.ts` — Generic gateway rejection and selected terminal journeys are covered; detailed-page Start rejection and along-the-way failure recovery are not directly tested
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`; `taxi/src/platform/adapters/__tests__/DriverCommandCompletionWaiter.test.js`; `taxi/e2e/trip-finish.spec.ts`, `taxi/e2e/trip-interruption.spec.ts`, `taxi/e2e/passenger-driver-flow.spec.ts` — Generic gateway rejection and selected terminal journeys are covered; detailed-page Start rejection and along-the-way failure recovery are not directly tested
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-076; it does not close sibling FRPs in FE-T010 or any separate backend/deployment gate.
 
@@ -263,7 +263,7 @@
 - **Source observation(s):**
 1. STATE-01/02, SYNC-23-03, UI-38-03 stale detail/collection precedence
 - **Acceptance evidence:** Correct the observed frontend behavior; add a regression test covering success, failure and relevant boundary input.
-- **Existing test-path disposition (pinned baseline):** `taxi/src/state/orders/__tests__/refreshOrder.test.js`; `FsmOrderSnapshotTransport.test.js`; `FsmDriverSnapshotTransport.test.js` — Direct test asserts newer list partial can coexist with stale full `value`; broader projection precedence/reconciliation is not fully covered
+- **Existing test-path disposition (pinned baseline):** `taxi/src/state/orders/__tests__/refreshOrder.test.js`; `taxi/src/platform/adapters/__tests__/FsmOrderSnapshotTransport.test.js`; `taxi/src/platform/adapters/__tests__/FsmDriverSnapshotTransport.test.js` — Direct test asserts newer list partial can coexist with stale full `value`; broader projection precedence/reconciliation is not fully covered
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-034; it does not close sibling FRPs in FE-T015 or any separate backend/deployment gate.
 
@@ -279,7 +279,7 @@
 - **Source observation(s):**
 1. PASS-16-01, PASS-17-01, PASS-17-04 local fallback can imply selected driver without backend readback
 - **Acceptance evidence:** Obtain the named contract/runtime/test evidence; record pass/fail and exact versions. Do not infer absence from frontend source.
-- **Existing test-path disposition (pinned baseline):** `taxi/src/tools/alongTheWayCandidate.test.ts`; `taxi/src/pages/Passenger/__tests__/uiFsm.test.js`; `taxi/e2e/offer-order.spec.ts`, `voting-order.spec.ts` — Driver-side candidate filtering and passenger FSM are covered; unconfirmed Passenger selected-driver fallback/readback is not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/tools/alongTheWayCandidate.test.ts`; `taxi/src/pages/Passenger/__tests__/uiFsm.test.js`; `taxi/e2e/offer-order.spec.ts`, `taxi/e2e/voting-order.spec.ts` — Driver-side candidate filtering and passenger FSM are covered; unconfirmed Passenger selected-driver fallback/readback is not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-041; it does not close sibling FRPs in FE-T015 or any separate backend/deployment gate.
 
@@ -295,7 +295,7 @@
 - **Source observation(s):**
 1. PASS-17-02 VotingForm vs PassengerLiveOrder selected-driver resolution
 - **Acceptance evidence:** Correct the observed frontend behavior; add a regression test covering success, failure and relevant boundary input.
-- **Existing test-path disposition (pinned baseline):** `uiFsm.test.js`; `taxi/src/platform/platform-interface/__tests__/PassengerSurface.test.js`; `taxi/e2e/offer-order.spec.ts`, `voting-order.spec.ts` — Surface/state and order-mode flows are covered; no paired assertion that VotingForm and PassengerLiveOrder resolve the same selected driver
+- **Existing test-path disposition (pinned baseline):** `taxi/src/pages/Passenger/__tests__/uiFsm.test.js`; `taxi/src/platform/platform-interface/__tests__/PassengerSurface.test.js`; `taxi/e2e/offer-order.spec.ts`, `taxi/e2e/voting-order.spec.ts` — Surface/state and order-mode flows are covered; no paired assertion that VotingForm and PassengerLiveOrder resolve the same selected driver
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-042; it does not close sibling FRPs in FE-T015 or any separate backend/deployment gate.
 
@@ -345,7 +345,7 @@
 - **Source observation(s):**
 1. Selected/pending order recovery and reload limitations
 - **Acceptance evidence:** Record an approved, versioned product/API decision, then add a test that asserts the accepted behavior.
-- **Existing test-path disposition (pinned baseline):** `uiFsm.test.js`; `taxi/src/platform/adapters/__tests__/LegacyReduxSnapshotProvider.test.js`; `PassengerSurface.test.js`; `taxi/e2e/offer-driver-decline.spec.ts`, `offer-passenger-cancel.spec.ts`, `passenger-sos.spec.ts` — UI projection and some reload-after-order journeys are covered; selected/pending order restoration and account/reload correlation are not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/pages/Passenger/__tests__/uiFsm.test.js`; `taxi/src/platform/adapters/__tests__/LegacyReduxSnapshotProvider.test.js`; `taxi/src/platform/platform-interface/__tests__/PassengerSurface.test.js`; `taxi/e2e/offer-driver-decline.spec.ts`, `taxi/e2e/offer-passenger-cancel.spec.ts`, `taxi/e2e/passenger-sos.spec.ts` — UI projection and some reload-after-order journeys are covered; selected/pending order restoration and account/reload correlation are not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-039; it does not close sibling FRPs in FE-T017 or any separate backend/deployment gate.
 
@@ -429,7 +429,7 @@
 - **Source observation(s):**
 1. PASS-16-03 waiting mutation misses HTTP-200 business error; related endpoint validator mismatch
 - **Acceptance evidence:** Correct the observed frontend behavior; add a regression test covering success, failure and relevant boundary input.
-- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/backendError.test.js`; `LegacyBackendGateway.test.js` — Generic HTTP-200 business-error normalization is covered; waiting-time mutation request/response and UI rollback are not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/backendError.test.js`; `taxi/src/platform/adapters/__tests__/LegacyBackendGateway.test.js` — Generic HTTP-200 business-error normalization is covered; waiting-time mutation request/response and UI rollback are not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-044; it does not close sibling FRPs in FE-T022 or any separate backend/deployment gate.
 
@@ -445,7 +445,7 @@
 - **Source observation(s):**
 1. API-35-01, API-35-02, API-35-04 response classifier disagreement and caller-dependent business-error detection
 - **Acceptance evidence:** Correct the observed frontend behavior; add a regression test covering success, failure and relevant boundary input.
-- **Existing test-path disposition (pinned baseline):** `backendError.test.js`; `LegacyBackendGateway.test.js`; `taxi/src/platform/adapters/__tests__/LegacyPassengerGateway.test.js` — Generic classifier and selected Gateway failure paths are covered; equivalence across all API/Gateway/Redux classifiers is not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/backendError.test.js`; `taxi/src/platform/adapters/__tests__/LegacyBackendGateway.test.js`; `taxi/src/platform/adapters/__tests__/LegacyPassengerGateway.test.js` — Generic classifier and selected Gateway failure paths are covered; equivalence across all API/Gateway/Redux classifiers is not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-074; it does not close sibling FRPs in FE-T022 or any separate backend/deployment gate.
 
@@ -461,7 +461,7 @@
 - **Source observation(s):**
 1. API-36-01…03 direct mutation paths bypass Gateway
 - **Acceptance evidence:** Define the accepted boundary and operation contract; add contract tests for every supported caller/path.
-- **Existing test-path disposition (pinned baseline):** `LegacyPassengerGateway.test.js`; `DriverMapGateway.test.js` — Gateway and driver command boundaries are covered; direct car/user/voting mutation bypasses and their response semantics are not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/LegacyPassengerGateway.test.js`; `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js` — Gateway and driver command boundaries are covered; direct car/user/voting mutation bypasses and their response semantics are not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-075; it does not close sibling FRPs in FE-T022 or any separate backend/deployment gate.
 
@@ -495,7 +495,7 @@
 - **Source observation(s):**
 1. API-12-01, API-13-01/02, API-14-03 action metadata vs handlers/actual subsystem paths
 - **Acceptance evidence:** Obtain the named contract/runtime/test evidence; record pass/fail and exact versions. Do not infer absence from frontend source.
-- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/map-channel/__tests__/AppInteractionContract.test.js`; `MapChannel.test.js`; `taxi/src/platform/platform-interface/__tests__/PlatformInterfaceRuntime.test.js`; `LegacyPassengerGateway.test.js` — Generic action dispatch and selected Gateway actions are covered; all advertised Passenger actions versus implemented handlers are not exhaustively contract-tested
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/map-channel/__tests__/AppInteractionContract.test.js`; `taxi/src/platform/map-channel/__tests__/MapChannel.test.js`; `taxi/src/platform/platform-interface/__tests__/PlatformInterfaceRuntime.test.js`; `taxi/src/platform/adapters/__tests__/LegacyPassengerGateway.test.js` — Generic action dispatch and selected Gateway actions are covered; all advertised Passenger actions versus implemented handlers are not exhaustively contract-tested
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-047; it does not close sibling FRPs in FE-T023 or any separate backend/deployment gate.
 
@@ -511,7 +511,7 @@
 - **Source observation(s):**
 1. PI-01, PI-05, LIFE-34-03 Passenger mutations remain Legacy-only
 - **Acceptance evidence:** Define the accepted boundary and operation contract; add contract tests for every supported caller/path.
-- **Existing test-path disposition (pinned baseline):** `DriverMapGateway.test.js`; `FsmTaxiCommandTransport.test.js`; `LegacyPassengerGateway.test.js`; `taxi/e2e/passenger-driver-flow.spec.ts`, `standard-order.spec.ts`, `voting-order.spec.ts`, `offer-order.spec.ts` — Selected Legacy/FSM transport paths and mode journeys are covered; complete deployed per-operation transport parity is not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`; `taxi/src/platform/adapters/__tests__/FsmTaxiCommandTransport.test.js`; `taxi/src/platform/adapters/__tests__/LegacyPassengerGateway.test.js`; `taxi/e2e/passenger-driver-flow.spec.ts`, `taxi/e2e/standard-order.spec.ts`, `taxi/e2e/voting-order.spec.ts`, `taxi/e2e/offer-order.spec.ts` — Selected Legacy/FSM transport paths and mode journeys are covered; complete deployed per-operation transport parity is not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-048; it does not close sibling FRPs in FE-T023 or any separate backend/deployment gate.
 
@@ -593,7 +593,7 @@
 - **Source observation(s):**
 1. BUILD-01, AUTH-26-02, PUB-30-13 shared FSM token browser exposure
 - **Acceptance evidence:** Demonstrate the unsafe path is removed or constrained; run hostile-input/negative tests and inspect emitted bundle/runtime behavior where relevant.
-- **Existing test-path disposition (pinned baseline):** `FsmTaxiCommandTransport.test.js`; `FsmOrderSnapshotTransport.test.js`; `FsmDriverSnapshotTransport.test.js` — Transport request/config tests exist; public build-time token injection, privilege scope and deployed secret handling are not tested
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/FsmTaxiCommandTransport.test.js`; `taxi/src/platform/adapters/__tests__/FsmOrderSnapshotTransport.test.js`; `taxi/src/platform/adapters/__tests__/FsmDriverSnapshotTransport.test.js` — Transport request/config tests exist; public build-time token injection, privilege scope and deployed secret handling are not tested
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-052; it does not close sibling FRPs in FE-T025 or any separate backend/deployment gate.
 
@@ -609,7 +609,7 @@
 - **Source observation(s):**
 1. AUTH-26-03 WebSocket token in query string
 - **Acceptance evidence:** Demonstrate the unsafe path is removed or constrained; run hostile-input/negative tests and inspect emitted bundle/runtime behavior where relevant.
-- **Existing test-path disposition (pinned baseline):** `FsmOrderSnapshotTransport.test.js`; `FsmDriverSnapshotTransport.test.js`; `ReconnectingWebSocketClient.test.js` — WebSocket URL and reconnect mechanics are exercised; query-token exposure/redaction and server log handling are not
+- **Existing test-path disposition (pinned baseline):** `taxi/src/platform/adapters/__tests__/FsmOrderSnapshotTransport.test.js`; `taxi/src/platform/adapters/__tests__/FsmDriverSnapshotTransport.test.js`; `taxi/src/platform/platform-interface/__tests__/ReconnectingWebSocketClient.test.js` — WebSocket URL and reconnect mechanics are exercised; query-token exposure/redaction and server log handling are not
 **Implementation owner:** Not assigned. The audit sources do not establish an individual code owner; assign only after repository ownership review.
 - **Execution boundary:** This child ticket closes only FRP-053; it does not close sibling FRPs in FE-T025 or any separate backend/deployment gate.
 
