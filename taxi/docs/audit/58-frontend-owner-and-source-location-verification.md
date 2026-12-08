@@ -238,3 +238,18 @@ A Git tree comparison was performed after the Stage 58 documentation updates:
 - Changed blob paths outside audit documentation and that isolated audit workflow: **0**.
 
 This confirms that the Stage 58 work and prior audit additions have not modified application source, production build configuration, or the shared E2E workflow. The audit workflow is isolated from production application behavior.
+
+## 9. Test-path cross-check — six formerly partial mappings
+
+This is a source-presence cross-check against the pinned test tree, not execution evidence. Stage 43's broader test reconciliation was reused where applicable; no test command was run during this pass.
+
+| Child ticket / FRP | Existing related test paths | Coverage boundary |
+|---|---|---|
+| FE-CH-009 / FRP-030 | `taxi/src/platform/adapters/__tests__/DriverMapGateway.test.js`, `DriverCommandCompletionWaiter.test.js`; E2E `taxi/e2e/driver-boarding.spec.ts`, `trip-finish.spec.ts`, `trip-interruption.spec.ts` | Gateway/command and selected lifecycle journeys have test sources. No direct CardModal component test or explicit contract test comparing all three independent lifecycle callers was found |
+| FE-CH-018 / FRP-038 | No dedicated same-context logout/login or account-switch teardown test identified in the pinned test tree; see Stage 43 | Reducer/saga reset boundaries and logout failure cleanup remain without focused lifecycle regression coverage |
+| FE-CH-019 / FRP-039 | `taxi/src/pages/Passenger/__tests__/uiFsm.test.js`, `taxi/src/platform/platform-interface/__tests__/PassengerSurface.test.js`, `PassengerChannelBoundary.test.js` | These cover passenger UI/surface boundaries, not reload restoration of active order, selected order ID or pending submission correlation; no direct reload/re-login test identified |
+| FE-CH-020 / FRP-090 | `taxi/src/tools/driverLocationLog.test.ts` | Diagnostic logging/source-change tests only; no dedicated geolocation acquisition, sender activation, `POST /location` or normal non-emulator Driver publisher test identified |
+| FE-CH-023 / FRP-093 | `taxi/src/tools/driverLocationLog.test.ts`, `taxi/src/tools/driverRouteEmulator.test.ts` | Diagnostic event and route-model tests exist; neither exercises the Driver Map browser GPS sampler's 450 m rejection, retained-point behavior, hidden-tab pause or acquisition-error branch |
+| FE-CH-027 / FRP-045 | No Passenger archive/history UI test identified; related Driver surface uses `taxi/src/pages/Driver/Orders.tsx` and the selector/source mapping in Stage 58 | The Passenger surface binds `MiniOrders` to active orders only. No test can establish a Passenger history consumer where no such source consumer was found; product requirement remains unconfirmed |
+
+**Result for these six tickets:** related test sources were identified where they exist; none of the listed test files was executed in this pass. The uncovered account-isolation, order-reload, ordinary-driver GPS and map-sampler branches remain explicit test gaps. The all-84 child-ticket test-path cross-check remains open; the table above does not claim that Stage 58's test-path work is complete.
