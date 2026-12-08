@@ -357,3 +357,13 @@ This is a source-presence cross-check against the pinned test tree, not executio
 ### 10.2 Inventory count correction
 
 The earlier [Track 1 test-coverage reconciliation](./FRONTEND-TRACK1-TEST-COVERAGE-RECONCILIATION.md) says 50 source unit-test files. The pinned recursive tree and A2 run both show **51** Jest test files/suites and 12 Playwright specs. This is a documentation count correction only; the earlier report's substantive coverage boundaries are unchanged.
+
+## 11. Latest audit-branch isolation check — 2026-12-08
+
+At audit branch HEAD `aa159c51550d9c70f362fc18423ccef93ae56f60`, compared with pinned application baseline `main@8cd07c90cc8c9015b8ee230c3b6821aaf2e4cddf`:
+
+- Audit branch is 283 commits ahead and 0 behind the pinned baseline.
+- The comparison reports 77 changed paths: 76 under `taxi/docs/audit/` and the one previously approved isolated audit workflow `.github/workflows/audit-a2-pinned.yml`.
+- Changed paths outside audit documentation and that isolated audit workflow: **0**.
+
+This check includes the Stage 58 all-84 test-path table, the 84 annotations added to Stage 57, the count correction and closure-matrix/plan updates. It confirms that this continuation changed audit documentation only; no application source, test source, package manifest, lockfile, production workflow or deployment configuration was changed. No tests were executed during the continuation.
