@@ -203,3 +203,21 @@ Maintenance mode must not silently cancel or corrupt already accepted assignment
 
 Implementation and backend/client verification are pending; this entry does not assert that the feature exists. No source code or tests were changed.
 
+## K.1 Client cache invalidation and stale-build protection
+
+**Pilot gate:** verify the production update path prevents Passenger and Driver clients from silently continuing on obsolete or mixed-version application code after a release.
+
+Coverage:
+- HTML entry-point revalidation and effective browser/WebView/CDN cache headers;
+- versioned/content-hashed static assets and atomic release consistency (no mixed HTML/assets);
+- service worker/PWA update discovery, activation, precache replacement and offline/resume behavior, if applicable;
+- already-open, suspended and resumed clients detecting obsolete builds;
+- old bundle/resource retirement without destroying active-order/session data;
+- interrupted deployment and rollback;
+- client build ID compared with deployed frontend/backend versions, with a controlled reload/update or server-enforced block when versions are incompatible.
+
+Test Passenger and Driver separately on the actual pilot channel and physical devices. Include cold/warm cache, update during an open session, resume, offline/online transition, interrupted update and rollback. Inspect effective headers, actual asset requests and service-worker state where applicable; a developer manually clearing cache is not acceptance evidence.
+
+**NO-GO:** an obsolete or mixed-version client can perform an incorrect pre-pickup order operation or corrupt active pilot operations. An incompatible client must be safely updated or blocked from unsafe operations. Record lower-impact cache defects conditionally only with evidence that live operations are unaffected.
+
+**Evidence:** client/frontend/backend release IDs, cache headers and asset URLs, service-worker/cache evidence if applicable, role-specific test results, and proof of safe behavior for obsolete clients. Requirement recorded; implementation and verification remain OPEN.
