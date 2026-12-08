@@ -72,6 +72,19 @@ Where the source report or current retrieval only identifies a broad report/scre
 | FE-CH-022 | FRP-092 | `taxi/src/API/location.ts:7–15` serializes only latitude/longitude; `taxi/src/tools/convert.ts:8–21` parses driver `l_datetime`; Stage 42 traces the snapshot consumer path | Exact request/parse regions verified; backend persistence/freshness semantics remain external |
 | FE-CH-023 | FRP-093 | Emulator/map position state is concentrated in `taxi/src/pages/Driver/Map.tsx` (including persisted state around lines 379–445 and active map state around lines 777–852) | Partial: the complete sampler/update path and stale-point failure branch still need symbol-level tracing |
 
+### Additional source locations — FE-CH-024…031 (Passenger mutations, actions and communication)
+
+| Child ticket | FRP | Pinned source location verified | Location result |
+|---|---|---|---|
+| FE-CH-024 | FRP-044 | `taxi/src/API/order.ts:869–888` implements the waiting-time mutation; `taxi/src/platform/adapters/LegacyPassengerGateway.ts:96–100,179–194` routes the passenger action to that API method | Exact caller/mutation locations verified; business-error acceptance behavior remains the finding under review |
+| FE-CH-025 | FRP-074 | `taxi/src/platform/adapters/backendError.ts:34–48` defines response-level error recognition; `taxi/src/platform/adapters/LegacyBackendGateway.ts:3,47–50` wraps selected operations; `taxi/src/state/orders/actionCreators.ts:78–100` contains the separate thunk response classifier | Exact classifier locations verified |
+| FE-CH-026 | FRP-075 | `taxi/src/state/orders/sagas.ts:1105–1125` directly calls `API.cancelDrive`; `taxi/src/state/cars/actionCreators.ts:10–28` directly calls car API mutations; `taxi/src/state/user/helpers.ts:3–59` calls upload/edit-user API methods outside the common Gateway | Exact direct-call locations verified |
+| FE-CH-027 | FRP-045 | `taxi/src/API/order.ts` exposes the archive/history API; `taxi/src/state/orders/sagas.ts:944–963` loads history; `taxi/src/pages/Driver/Orders.tsx:66–99,716–720` renders driver history; `taxi/src/pages/Passenger/index.tsx:1–20,825–826` shows the passenger surface and MiniOrders consumer | Partial: positive Driver consumer is verified; absence of every possible Passenger history consumer requires a complete route/component call-graph check |
+| FE-CH-028 | FRP-047 | `taxi/src/platform/platform-interface/surfaces/passenger/passengerActions.ts:1–17` declares 12 actions; `taxi/src/platform/adapters/LegacyPassengerGateway.ts:179–202` implements the legacy mutation switch and rejects unsupported actions | Exact declaration/handler boundary verified |
+| FE-CH-029 | FRP-048 | `taxi/src/platform/adapters/LegacyPassengerGateway.ts:65–114,179–202` contains Passenger mutations; `taxi/src/platform/adapters/DriverMapGateway.ts` is the Driver lifecycle gateway; `taxi/src/platform/adapters/FsmTaxiCommandTransport.ts` carries FSM command transport | Exact adapter boundaries verified; per-operation deployed transport remains external |
+| FE-CH-030 | FRP-049 | `taxi/src/components/Chat/Toggler.tsx:32–54` builds the chat identity and opens the surface; `taxi/src/components/Chat/index.tsx:98–108,175–187` opens/sends through `chatGateway`; `taxi/src/platform/adapters/LegacyChatGateway.ts:8–48` uses the separate WebSocket service | Exact UI/gateway path verified |
+| FE-CH-031 | FRP-050 | `taxi/src/components/modals/PassengerSosModal.tsx:7–8,80–85` calls the SOS helper; `taxi/src/tools/passengerSos.ts:1–29` validates the cancel result; `taxi/src/platform/adapters/LegacyPassengerGateway.ts:75–80,179–188` maps cancellation to the existing legacy cancel mutation | Exact SOS-to-cancellation path verified |
+
 ## 5. Confirmed frontend ownership domains (path-level only)
 
 The following are repository path boundaries, not named owners:
@@ -93,13 +106,13 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 | CODEOWNERS/ownership manifests | Checked; none found |
 | Named implementation team | Not present in repository evidence |
 | Individual implementation owners | 0 assigned; correctly left unassigned |
-| Source-location verification | 23 child tickets reviewed; 18 exact and 5 partial (FE-CH-009, FE-CH-018…020, FE-CH-023); FE-CH-024…084 remain open |
+| Source-location verification | 31 child tickets reviewed; 25 exact and 6 partial (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027); FE-CH-032…084 remain open |
 | Application source changes | None |
 | Priority/FRP/classification changes | None |
 
 ## 7. Next actions
 
-1. Continue exact source-location verification for FE-CH-024…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
+1. Continue exact source-location verification for FE-CH-032…084 against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
 2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
