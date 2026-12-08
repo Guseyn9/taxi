@@ -355,3 +355,14 @@ Add an operator-controlled maintenance/unavailability mode to the pilot profile.
 
 The feature is a requirement only; backend and WhatsApp checks for the previous first-order verification change remain part of that change's implementation test, as clarified by the product owner.
 
+### Stage 60 additional requirement — cache invalidation and stale client versions
+
+Add a release-update verification track for both Passenger and Driver clients. The objective is to prove that users cannot silently continue using obsolete or mixed-version code after deployment.
+
+Verify the effective HTML/browser/WebView/CDN cache policy; content-hashed/versioned assets; atomic HTML-to-assets release consistency; service-worker/PWA update discovery, activation and precache replacement if present; long-lived open tabs and suspended/resumed clients; offline/online transitions; interrupted deployment and rollback; and retirement of old bundles without damaging active-order/session data.
+
+Compare the client build ID with deployed frontend/backend release IDs. If the client is incompatible, require a controlled update/reload or block unsafe operations server-side. A manual cache clear by a tester is not proof of the production update mechanism.
+
+Acceptance run: cold and warm cache, release while Passenger and Driver clients are open, resume after suspension, offline/online transition, interrupted update and rollback, on actual pilot delivery channels and physical devices. Inspect response headers, requested asset versions and service-worker state where applicable.
+
+**NO-GO** if stale/mixed code can incorrectly create, expose, accept, select, confirm or assign a pre-pickup order, or corrupt an active pilot operation. Required evidence includes client and deployed release IDs, effective cache headers, asset/version evidence, service-worker evidence if applicable, and separate Passenger/Driver results. This is a verification requirement only; do not mark implementation or tests complete until evidence is collected.
