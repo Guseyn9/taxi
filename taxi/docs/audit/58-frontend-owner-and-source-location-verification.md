@@ -213,8 +213,8 @@ These boundaries can guide routing to a team after the team roster is supplied, 
 
 ## 7. Next actions
 
-1. Resolve the six partial mappings (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027) with full call-graph/field-level checks; then cross-check tests for all 84 tickets against the pinned source SHA. For each ticket, record exact path and symbol/line range; if the cited report only supports a broad area, leave the mapping explicitly partial.
-2. Cross-check the corresponding test path(s) separately. Presence of a test is not execution evidence.
+1. Resolve the six partial mappings (FE-CH-009, FE-CH-018…020, FE-CH-023, FE-CH-027) with full call-graph/field-level checks.
+2. Cross-check test paths for all 84 child tickets against the pinned source SHA. Presence of a test is not execution evidence.
 3. Ask the implementation lead for the current team roster/path ownership or add an approved CODEOWNERS file on the implementation branch. Do not invent ownership on the audit branch.
 4. Keep backend, tenant, product, deployment and test-evidence dependencies separate from implementation ownership.
 5. Reconcile the completed Stage 58 map into the child-ticket register and closure matrix only after the per-ticket verification is complete.
