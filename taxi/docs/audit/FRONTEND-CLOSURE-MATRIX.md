@@ -191,3 +191,15 @@ The backend must enforce the hold; frontend-only hiding is insufficient. Codes m
 
 This is a newly recorded pilot requirement, not a claim that code has been implemented or tested. No FRP priority or source finding is changed; no application/backend code or tests were changed.
 
+## M. Service unavailability and maintenance mode — 2026-12-08
+
+The pilot requires an operator-controlled temporary-unavailability notice for planned maintenance and emergency work.
+
+**Admission rule:** both passenger and driver clients must show a clear service-paused notice and operator message. The state/message must be centrally controlled and changeable without a client release. While paused, new orders must not be created/published and drivers must not enter new-order selection/acceptance flows. Backend/API enforcement is required; a frontend-only splash is insufficient.
+
+Maintenance mode must not silently cancel or corrupt already accepted assignments or strand active passengers/drivers. Preserve access to the current order and a defined contact/operational fallback. Planned notices should show the expected window when known; emergency notices must not invent a restoration time. Define safe behavior when a client cannot refresh the service state.
+
+**Pilot disposition: NO-GO if the operator cannot stop new demand and notify both roles**, or if the pause corrupts active orders/trips. Test planned and emergency activation, both roles, backend rejection, recovery, stale/offline behavior and preservation of active orders.
+
+Implementation and backend/client verification are pending; this entry does not assert that the feature exists. No source code or tests were changed.
+
