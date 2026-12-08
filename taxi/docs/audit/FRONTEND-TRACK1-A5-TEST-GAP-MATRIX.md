@@ -43,8 +43,24 @@ No new E2E run was started for this A5 mapping. The shared gruzvill test account
 
 ## 5. A5 disposition
 
-**A5: IDENTIFICATION COMPLETE; TEST IMPLEMENTATION/EXECUTION OPEN.**
+**A5 GAP IDENTIFICATION: CLOSED. A5 TEST IMPLEMENTATION/EXECUTION: OPEN.**
 
-The requested scenarios have been mapped to existing test coverage and explicit missing assertions. New regression tests belong in an approved implementation branch, not this audit branch. No application source, tests, manifests, lockfiles, CI or deployment settings were modified here.
+The gap inventory is complete. The pilot-wide acceptance plan is now recorded in [PILOT-TEST-COVERAGE-PLAN.md](./PILOT-TEST-COVERAGE-PLAN.md). That plan explicitly separates isolated tests, contract tests, live Gruzvill browser E2E, production-mode physical-device acceptance and operator rehearsal.
 
-A3 remains a prerequisite for new tenant-backed browser acceptance: the exact backend version and current authorization/scope for the shared gruzvill test accounts must be pinned before a new live run. A6 remains blocked on deterministic isolation and a coordinated no-retry run.
+### Correction: what existing live E2E does and does not prove
+
+The existing Playwright suite runs the real frontend against the live Gruzvill API; business endpoints are not mocked according to `e2e/README.md` and `playwright.config.ts`. TEST-E2E-009 creates a Passenger order through the UI and drives the same `b_id` through the Driver UI, with independent backend readback. It is therefore incorrect to characterize the entire suite as a mocked-backend or simulated-backend suite.
+
+That evidence is not equivalent to normal production dispatch acceptance. Playwright supplies geolocation programmatically. The Driver app has an emulator-only visibility gate and the test setup can use `driverEmulator=1` / external-emulator mode to expose real backend orders. The separate `driver-emulator` can also generate synthetic demand and driver activity. These are test-mode conditions, not backend mocks, but they mean ordinary driver discovery and physical-device GPS have not been proven by those runs. API-fixture specs also do not prove UI-originated order creation.
+
+Consequently:
+- Existing Playwright runs count as **live-backend browser integration evidence** for the paths actually exercised.
+- They do not count as **emulator-free production dispatch evidence** unless the run proves all emulator modes/flags/processes are absent and normal driver visibility is used.
+- They do not count as **physical GPS/device evidence** when browser geolocation is injected.
+- Each spec must be classified by order creation source, actor UI actions, API setup/readback/cleanup, emulator flags, mocked endpoints and backend assertions.
+
+### Remaining execution
+
+New regression tests belong in an approved implementation branch, not this audit branch. No application source, tests, manifests, lockfiles, CI or deployment settings were modified here.
+
+A3 remains a prerequisite for tenant-backed acceptance: pin the backend deployment fingerprint, confirm current test-account ownership/scope and coordinate a live run window. A6 requires deterministic test-order isolation and three consecutive passes with retries disabled for each critical scenario. The physical-device and operator layers in the coverage plan remain unperformed.
