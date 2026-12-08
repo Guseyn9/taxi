@@ -34,17 +34,28 @@ A source priority (P0/P1/P2) is not the pilot disposition. A P2 issue can become
 
 The current working operating assumptions are cash collection, MAD, rounding to 0.5 MAD, and the driver's offline meter as the fare authority. These assumptions are used to avoid treating online payment or app-calculated settlement as a mandatory pilot feature. They should be copied into the signed pilot profile rather than re-derived from frontend source. They do **not** remove the need to verify the actual MAD tariff/tenant configuration and ensure that the app does not display a contradictory amount.
 
-### 3.2 Scope not yet pinned in the audit evidence
+### 3.2 Confirmed pilot scope: order modes
+
+The pilot includes **all three order modes: Standard, Voting and Offer**.
+
+Voting is not an optional or experimental feature for this pilot. It is critical to the product's success and reflects the principal offline method currently used by the target audience for urban trips. Therefore:
+
+- Voting must remain enabled and be tested as a first-class production path.
+- No pilot admission argument may rely on disabling Voting or routing it through a synthetic/demo success path.
+- A defect that can falsely confirm Voting creation, candidate selection, follow-up confirmation, boarding or trip state is a launch blocker.
+- Voting-specific telemetry must distinguish order creation, candidate/driver selection, follow-up confirmation, authoritative assignment and subsequent lifecycle outcomes. Creation success must never be conflated with confirmation/assignment success.
+- Standard and Offer are also in scope; their classification, create/accept/assign and lifecycle paths must be validated independently. A shared UI or API path does not prove equivalent mode behavior.
+
+### 3.3 Remaining scope choices not yet pinned in the audit evidence
 
 The current audit documents do not establish a single signed pilot profile for:
 
-- enabled order modes: Standard, Voting and Offer;
 - whether driver self-registration/document upload is exposed, or drivers are pre-onboarded;
 - whether GPS dispatch is fully automatic or a supervised/manual dispatch fallback is allowed;
 - whether Chat, Rating, history, waiting-time extension and SOS are enabled in the first cohort;
 - whether each driver uses a dedicated device/account or devices are shared.
 
-Until these choices are pinned, affected findings remain conditional. Do not silently assume that an optional feature is in scope or that an unsafe path is absent.
+All three order modes are confirmed in scope. The remaining choices above are still unresolved; do not silently assume that an optional feature is in scope or that an unsafe path is absent.
 
 ## 4. Initial pilot admission gates
 
@@ -53,8 +64,8 @@ These are the first-order gates derived from the existing source reports and clo
 | Gate | Problems / FRPs | Initial disposition | What must be true before real orders |
 |---|---|---|---|
 | Server authority and identity | FRP-028, FRP-038, FRP-051, FRP-052, FRP-055 | **NO-GO for unproven server authority; conditional for client/session controls** | Protected operations must be authorized server-side for the authenticated user/role. A shared privileged browser bearer token is NO-GO if shipped/usable. Account-boundary reset is NO-GO where devices/accounts are shared. FRP-051 localStorage token storage and FRP-055 client route guards are not by themselves proof of a server bypass; assess token scope/lifetime/XSS exposure and verify server authorization separately. |
-| Boarding and trip truth | FRP-064, FRP-073; FRP-003 when Voting is enabled | **NO-GO** | The backend rejects an incorrect but well-formed PIN, binds confirmation to the correct order and parties, and the UI reflects the authoritative result. No synthetic/stub response can report arrival/boarding success on any enabled path. If Voting is disabled, its specific synthetic Voting path must be unreachable. One false acceptance is a stop event. |
-| Order-mode classification | FRP-065, plus FRP-020…023 and FRP-120 where applicable | **CONDITIONAL NO-GO** | If Offer is enabled, one canonical backend field/enum must identify it consistently. If Voting is enabled, creation and follow-up confirmation must be separate outcomes; failed confirmation cannot be reported as fully successful. If a mode is not accepted for pilot, disable it end-to-end. |
+| Boarding and trip truth | FRP-064, FRP-073, FRP-003 | **NO-GO — all three modes; Voting is critical** | The backend rejects an incorrect but well-formed PIN, binds confirmation to the correct order and parties, and the UI reflects the authoritative result. No synthetic/stub response can report arrival/boarding success on any enabled path. Voting's creation, candidate selection and follow-up confirmation must be independently evidenced; a local/synthetic success is not authoritative. One false acceptance or false confirmation is a stop event. |
+| Order-mode classification | FRP-065, plus FRP-020…023 and FRP-120 where applicable | **NO-GO — Standard, Voting and Offer all in scope** | A canonical backend field/enum must identify each mode consistently across create, list, assignment and lifecycle paths. Verify Standard, Voting and Offer independently. Voting creation and follow-up confirmation are separate outcomes; failed confirmation cannot be reported as fully successful. No mode may be disabled to bypass its gate. |
 | Core lifecycle and command recovery | FRP-024, FRP-026, FRP-027, FRP-030, FRP-031, FRP-035, FRP-036, FRP-074, FRP-076, FRP-078…084, FRP-119 | **NO-GO for any affected core action** | Take/arrive/start/board/finish/cancel must not be shown as successful before authoritative confirmation. Duplicate/concurrent commands must not produce conflicting terminal states. A timeout must trigger status/readback reconciliation, not an assumed failure or success. |
 | Order state and selection consistency | FRP-034, FRP-039, FRP-041…043 | **NO-GO where wrong assignment/state can be shown; otherwise conditional** | Passenger and Driver see the same authoritative order/driver state. A local candidate or stale snapshot is never represented as confirmed assignment. Reload/reconnect recovers the active order or provides a safe operator recovery path. |
 | Location and dispatch | FRP-002, FRP-004, FRP-005, FRP-008, FRP-012, FRP-090…094 | **NO-GO if automated dispatch depends on these paths** | Verify the actual shipped non-emulator GPS publisher on a physical device, freshness/accuracy handling, correct trip/identity scoping and live route/provider selection. No active location/credential path may use plaintext HTTP. If a supervised manual dispatch/location procedure is accepted instead, disable the unverified automated behavior and test the fallback. |
@@ -147,10 +158,10 @@ Do not log boarding PINs, passwords, auth objects, bearer tokens, raw secrets, f
 
 | Pilot operation | Events / evidence to capture | Existing base |
 |---|---|---|
-| Order create/search | request, response, created order ID, mode, latency, business result | Flow + RAW |
+| Order create/search | request, response, created order ID, mode (Standard/Voting/Offer), latency, business result; for Voting keep creation distinct from later confirmation | Flow + RAW; ensure mode-specific counters and outcomes |
 | Driver order visibility | API response → selector → LIST_UI/MAP_UI; initial/changed/final decision; heartbeat; visible interaction steps | Decision tracker/matrix and interaction log already exist |
 | Take/assign/decline | requested, response, authoritative assignment readback, duplicate/retry and timeout | Flow + RAW; add explicit command result where absent |
-| Boarding PIN | attempt requested, accepted/rejected, backend response class, order-bound readback; never PIN value | Flow event family exists; verify every real caller writes it |
+| Boarding PIN and Voting confirmation | attempt requested, accepted/rejected, backend response class, order-bound readback; Voting create, candidate selection and follow-up confirmation as distinct outcomes; never PIN value | Flow event family exists; verify every real caller writes it |
 | Start/finish/cancel | command requested/result, state before/after, idempotency identity hash, retry, timeout, readback | Flow + RAW; add missing per-action result correlation |
 | Passenger↔Driver sync | event/state version on both sides, refresh/reconnect, stale projection, time to converge | Flow + RAW |
 | GPS/dispatch | source, fix age, accuracy, permission/error, freshness, publish attempt/result, dispatch decision | RAW location log and Flow location events partly exist |
