@@ -13,7 +13,7 @@ This note continues the independent frontend audit. It reconciles selected test-
 
 The recursive Git tree contains:
 
-- 50 source unit-test files under `taxi/src` matching `*.test.*` / `*.spec.*`;
+- 51 source unit-test files under `taxi/src` matching `*.test.*` / `*.spec.*` (corrected against the pinned recursive tree and A2 run #5);
 - 12 Playwright spec files under `taxi/e2e`;
 - `src/setupTests.js` and `src/testGlobals.d.ts` are test support files, not test cases.
 
