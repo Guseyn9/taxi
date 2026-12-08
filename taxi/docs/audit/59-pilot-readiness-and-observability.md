@@ -218,3 +218,43 @@ Until these are recorded, conditional FRPs remain conditional NO-GO or OUT OF PI
 **Application changes: NONE. Tests executed in this stage: NONE.**
 
 This stage supersedes “continue with a full FRP inventory” as the immediate next step. The next work is to pin the pilot profile, convert conditional dispositions into final admission decisions, and instrument only the events required to observe accepted residual risks.
+
+
+## 9. Pilot boundary refinement — 2026-12-08 (supersedes broader security gates above)
+
+The product owner clarified the first-month business model. This section is the controlling pilot-admission interpretation wherever earlier wording in this report is broader or inconsistent.
+
+### 9.1 Operating assumptions
+
+- The service allocates transport demand to an available vehicle. The driver is treated by the platform as the person performing the driving function, not as a customer-facing identity whose personal identity must be matched to the passenger's expectations.
+- The platform is not responsible for policing whether the person at the wheel holds the legally required document for the vehicle. That compliance is outside the pilot's application scope and remains with the relevant driver/vehicle owner and public authorities.
+- In the ordinary case, the passenger values prompt vehicle arrival more than the identity of a particular driver. The pilot gate is therefore correct and timely vehicle/order allocation, not named-driver continuity.
+- Passenger personal data is not a separate pilot-admission gate. Do not expand this pilot into a privacy-compliance project. Avoid unnecessary collection or exposure as sensible hygiene, but do not classify a privacy-only finding as NO-GO absent a concrete effect on order allocation, service operation or a legally mandatory launch condition established by the operator.
+- Commission and subscription are not active during the first pilot month. They are excluded from pilot admission, accounting and authorization gates.
+- Settlement remains cash, outside the app, by the offline vehicle meter or oral agreement. App fare calculation/display and post-trip settlement are not admission gates.
+
+### 9.2 Controlling NO-GO criteria
+
+For this pilot, a security/authorization finding is NO-GO only when a demonstrated or deployment-relevant path can:
+
+1. Create, suppress, corrupt, divert, falsely confirm or misallocate a real order before vehicle pickup, including the Standard, Voting and Offer flows;
+2. Let an unauthorized party or test/emulator control materially disrupt live order allocation, create operationally significant fake demand, or disable service for the pilot cohort;
+3. Expose or use a credential with the capability to perform one of the above against the live pilot environment;
+4. Cause a concrete safety issue or violate a mandatory legal launch condition specifically established for the pilot.
+
+The platform does not need to prove that the named driver matches a passenger expectation or validate the driver's licensing documents. A personal-data exposure finding by itself is not a pilot NO-GO under the agreed business scope. Commission/subscription integrity is out of scope for month one.
+
+### 9.3 Dispositions for previously broad security categories
+
+- **Server authority / identity (FRP-028, FRP-038, FRP-051, FRP-052, FRP-055):** retain a gate only for unauthorized operations that can affect live order allocation, pilot availability or the live environment. Do not require a broad role/identity model or driver-person matching as an independent admission criterion. localStorage token storage and client route guards are not standalone NO-GO findings.
+- **Production credentials / emulator isolation (FRP-007, FRP-052…054, FRP-063, FRP-111, FRP-112, FRP-136…138):** NO-GO only if an exposed credential or test/emulator path can mutate or disrupt the live pilot service/orders. A test artifact or public key without such capability is not sufficient.
+- **Executable configuration / HTML / formula trust (FRP-056…061 and Stage 44–46 findings):** NO-GO only where an untrusted or externally reachable input can actually execute code or manipulate live order allocation/service operation in the deployed pilot. A theoretical sink without a reachable pilot input is not enough; retain as hardening/evidence work otherwise.
+- **Uploads and onboarding (FRP-015…019, FRP-095…100, FRP-128):** driver document verification/upload is not a platform pilot gate. If a public upload path is not needed, keep it out of the pilot; do not block manual onboarding on upload hygiene.
+- **Public artifacts, logs and personal data (FRP-105…110, FRP-113…115, FRP-125 and FRP-049):** classify as NO-GO only if the exposed item enables live service/order manipulation, exposes a credential with that capability, or creates a concrete legally mandated launch issue. Privacy-only exposure is recorded as operational hygiene, not a pilot admission blocker.
+- **Fare, commission and subscription:** app fare defects FRP-066…072 remain outside admission; commission/subscription are inactive and are not pilot gates. Offer terms remain in scope only when they influence driver/vehicle selection before pickup.
+
+### 9.4 Operational stop policy
+
+S0/stop is reserved for a demonstrated live-pilot event that corrupts or diverts pre-pickup allocation, permits unauthorized live mutation/disruption, creates a concrete safety issue, or breaches a mandatory pilot launch condition. Remove blanket S0 treatment for generic identity, cross-account privacy, personal-data exposure, boarding-code registration and financial-accounting concerns. An event must state the affected live operation and business consequence; labels such as “authorization weakness” or “data isolation” alone are insufficient.
+
+This refinement changes pilot admission disposition only. It does not erase source findings, change their original FRP IDs/P-levels/evidence grades, or claim that the underlying implementation is fixed. No application code or tests are changed by this documentation update.
