@@ -340,3 +340,18 @@ Backend enforcement is mandatory. Frontend-only hiding is not sufficient. Add co
 
 This is a policy and work-package definition only. Do not claim implementation or test completion until the backend, WhatsApp integration, client and negative-test evidence are inspected. Preserve original FRP IDs, priorities and evidence grades; create or map implementation tickets only after checking the current task register to avoid duplicate work.
 
+### Stage 60 additional requirement — service availability notice
+
+Add an operator-controlled maintenance/unavailability mode to the pilot profile.
+
+- The operator can remotely activate/deactivate a service-paused state and publish a short message for planned maintenance or emergency work, without requiring a client release.
+- Passenger and driver clients both display the notice clearly. Planned maintenance includes a time window when known; emergency notices do not promise an unknown restoration time.
+- While paused, the backend rejects new order creation/publication and driver new-order selection/acceptance. Frontend-only blocking is insufficient.
+- Existing accepted orders and active trips are not silently cancelled or corrupted. Users retain access to their current order details and the agreed contact/fallback path.
+- Define behavior when the client cannot refresh availability state; stale state must not be treated as permission to submit new orders.
+- Log who activated/deactivated the pause, when, and which message was displayed.
+
+**Acceptance evidence:** test planned and emergency pause, passenger and driver presentation, backend/API rejection of new demand, restoration, stale/offline clients and preservation of active assignments/trips. Treat inability to pause demand and notify users, or corruption/stranding of active orders, as NO-GO.
+
+The feature is a requirement only; backend and WhatsApp checks for the previous first-order verification change remain part of that change's implementation test, as clarified by the product owner.
+
