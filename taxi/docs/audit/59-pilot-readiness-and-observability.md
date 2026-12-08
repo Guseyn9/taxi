@@ -310,3 +310,21 @@ Before admission, verify with backend/API evidence that:
 
 This is a documentation-level pilot requirement, not evidence that the mechanism is already implemented. No application source, backend source or tests were changed in this stage.
 
+### 60.5 Service unavailability and maintenance notice
+
+The pilot requires an operator-controlled service-unavailability mode so the operator can announce planned maintenance or emergency work without leaving customers and drivers to interpret a nonresponsive application as a broken service.
+
+Minimum behavior:
+
+- Show a clear, prominent unavailability notice to both passenger and driver clients when the service is paused. The notice states that the service is temporarily unavailable and displays the operator's message; for planned maintenance it should include the expected start/end window where known.
+- The operator must be able to activate and deactivate the notice without requiring a new mobile/web application release. The message and availability state must be centrally controlled and consistently delivered to clients.
+- While paused, prevent creation/publication of new orders and prevent drivers from entering new-order acceptance/selection flows. Enforce this at the backend/API boundary; a frontend splash or banner alone is not sufficient.
+- Do not strand an already accepted order or a passenger/driver who is already together or travelling. Existing active orders must retain a defined safe handling path: at minimum, clients must be able to see the current order/contact information and use the agreed operational fallback. Maintenance mode must not silently cancel or corrupt active assignments.
+- Provide separate operator messages for planned maintenance and emergency unavailability, with a clear recovery/return-to-service state. Do not promise a restoration time when it is unknown.
+- If the client cannot retrieve the current service state, it must fail safely and must not assume that new-order submission is available. Define the stale-state behavior and test it.
+- Record activation/deactivation, message, actor and timestamps for operational review; do not expose internal technical details unnecessarily.
+
+**Pilot disposition: NO-GO if the operator cannot reliably stop new demand and communicate service unavailability**, or if activating maintenance mode corrupts active pre-pickup assignments or strands active trips. Verify planned and emergency activation, both client roles, backend rejection of new-order mutations, recovery, stale/offline client behavior and preservation of active orders.
+
+This requirement is separate from first-order WhatsApp verification. Backend behavior and the actual client display are to be verified during implementation testing; this document does not claim they already exist.
+
