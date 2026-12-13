@@ -345,7 +345,7 @@ const pointInput = (page: Page, which: 'from' | 'to') => page.getByTestId(`passe
 const pointSuggestion = (page: Page, which: 'from' | 'to', point: IPassengerOrderPoint) =>
   page.locator(
     `[data-testid="passenger-order-${which}-suggestion"][data-suggestion-source="official"],` +
-    `[data-testid="passenger-order-${which}-suggestion"][data-suggestion-source="personal"]`,
+    `[data-testid="passenger-order-${which}-suggestion"][data-suggestion-source="user-top"]`,
   ).filter({ hasText: point.match })
 
 /** Открыть форму заказа пассажира: приложение поднялось, форма свободна для ввода. */
