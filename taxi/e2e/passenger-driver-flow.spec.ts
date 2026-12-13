@@ -60,6 +60,7 @@ import {
   expectPassengerDriverPanel,
   expectPassengerLocationClass,
   expectPassengerOrderCreated,
+  cancelPassengerOrder,
   fillPassengerOrderPoints,
   fillPassengerPhone,
   openPassengerOrderForm,
@@ -574,4 +575,135 @@ test('TEST-E2E-009 — Standard: форма пассажира → карточ�
   await expect(passengerDriverPanelOfOrder(passengerPage, orderId), 'панель пассажира всё ещё у того же заказа').toBeVisible()
   await expect(driverMapAction(driverPage, orderId), 'карта водителя всё ещё у того же заказа').toBeVisible()
   // Очистка и её независимое подтверждение — в afterEach.
+})
+
+
+/**
+ * TEST-E2E-010 — Classic: пассажир отменяет уже назначенный заказ до посадки,
+ * после чего тот же водитель получает и принимает новый заказ.
+ *
+ * Проверяет два независимых инварианта:
+ * 1) отмена через пассажирский UI переводит parent order в Canceled;
+ * 2) оставшаяся child-строка Performer не блокирует водителю следующий заказ.
+ *
+ * Никаких бизнес-переходов через API из теста: API используется только для
+ * независимого чтения backend и общей уборки afterEach.
+ */
+test('TEST-E2E-010 — Classic: отмена после назначения освобождает водителя для следующего заказа', async() => {
+  // ───────────── 1. Создать первый Classic-заказ через форму ─────────────
+  enterStage('1. форма пассажира: первый заказ')
+  await openPassengerOrderForm(passengerPage)
+  await fillPassengerOrderPoints(passengerPage, PASSENGER_ORDER_POINTS.pickup, PASSENGER_ORDER_POINTS.destination)
+  await expectPassengerLocationClass(passengerPage, '1')
+  await expandPassengerOrderForm(passengerPage)
+  await fillPassengerPhone(passengerPage, passengerPhone())
+
+  creationWatch = watchOrderCreationRequest(passengerPage)
+  await submitPassengerOrder(passengerPage, 'order')
+  const firstCreated = await creationWatch.waitForCreated()
+  const firstOrderId = firstCreated.orderId
+  state.orderId = firstOrderId
+  state.creationHttp = firstCreated.status
+  createdOrders.push(firstOrderId)
+
+  const firstInitial = await readOrder(passenger, firstOrderId)
+  expect(Number(firstInitial.b_state), 'первый заказ создан в Processing').toBe(ORDER_STATE.Processing)
+  expect(String(firstInitial.b_voting ?? '0'), 'первый заказ — не Voting').toBe('0')
+
+  // ───────────── 2. Водитель принимает первый заказ ─────────────
+  enterStage('2. водитель принимает первый заказ')
+  await expectOrderInDriverList(driverPage, firstOrderId)
+  await clickOrderCard(driverPage, firstOrderId)
+  const firstTake = takeOrderButton(driverPage)
+  await expect(firstTake, 'доступно принятие первого заказа').toBeVisible({ timeout: 60_000 })
+  await expect(firstTake).toBeEnabled({ timeout: 60_000 })
+  await firstTake.click()
+
+  await expectBackendDriverState(
+    firstOrderId, DRIVER_STATE.Performer,
+    'backend назначил водителя исполнителем первого заказа',
+  )
+  const firstAssigned = await readOrder(passenger, firstOrderId)
+  expect(Number(firstAssigned.b_state), 'первый заказ принят').toBe(ORDER_STATE.Approved)
+  expectSingleExecutor(firstAssigned, 'первый заказ после назначения')
+  await expectPassengerDriverPanel(
+    passengerPage, firstOrderId, { state: DRIVER_STATE.Performer, driverId: driver.userId },
+    'пассажир видит назначенного водителя первого заказа',
+  )
+
+  // ───────────── 3. Пассажир отменяет назначенный заказ через UI ─────────────
+  enterStage('3. пассажир отменяет первый заказ до посадки')
+  await cancelPassengerOrder(passengerPage)
+
+  await expect.poll(
+    async() => Number((await readOrder(passenger, firstOrderId)).b_state),
+    {
+      message: 'после отмены из UI backend перевёл первый заказ в Canceled',
+      timeout: 90_000,
+      intervals: [250, 500, 1_000, 2_000],
+    },
+  ).toBe(ORDER_STATE.Canceled)
+
+  const firstCancelled = await readOrder(passenger, firstOrderId)
+  expect(Number(firstCancelled.b_state), 'parent первого заказа отменён').toBe(ORDER_STATE.Canceled)
+  // FSM-002: текущая реализация оставляет child Performer. Это фиксируется как
+  // наблюдаемое состояние, а не ошибочно трактуется как доказательство занятости.
+  expect(
+    driverStateOf(firstCancelled, driver.userId),
+    'child первого заказа остаётся Performer после отмены parent (FSM-002)',
+  ).toBe(DRIVER_STATE.Performer)
+  expect(
+    await listActiveOrders(passenger).then(active => Boolean(active[firstOrderId])),
+    'отменённый первый заказ больше не активен у пассажира',
+  ).toBe(false)
+
+  // ───────────── 4. Тот же водитель получает и принимает следующий заказ ─────────────
+  enterStage('4. пассажир создаёт второй заказ после отмены')
+  creationWatch.dispose()
+  creationWatch = undefined
+
+  await openPassengerOrderForm(passengerPage)
+  await fillPassengerOrderPoints(passengerPage, PASSENGER_ORDER_POINTS.pickup, PASSENGER_ORDER_POINTS.destination)
+  await expectPassengerLocationClass(passengerPage, '1')
+  await expandPassengerOrderForm(passengerPage)
+  await fillPassengerPhone(passengerPage, passengerPhone())
+
+  creationWatch = watchOrderCreationRequest(passengerPage)
+  await submitPassengerOrder(passengerPage, 'order')
+  const secondCreated = await creationWatch.waitForCreated()
+  const secondOrderId = secondCreated.orderId
+  state.orderId = secondOrderId
+  state.creationHttp = secondCreated.status
+  createdOrders.push(secondOrderId)
+
+  expect(secondOrderId, 'второй заказ имеет собственный b_id').not.toBe(firstOrderId)
+  const secondInitial = await readOrder(passenger, secondOrderId)
+  expect(Number(secondInitial.b_state), 'второй заказ создан в Processing').toBe(ORDER_STATE.Processing)
+  expect(String(secondInitial.b_voting ?? '0'), 'второй заказ также Classic').toBe('0')
+
+  await expectOrderInDriverList(driverPage, secondOrderId)
+  await clickOrderCard(driverPage, secondOrderId)
+  const secondTake = takeOrderButton(driverPage)
+  await expect(secondTake, 'тот же водитель может принять второй заказ').toBeVisible({ timeout: 60_000 })
+  await expect(secondTake).toBeEnabled({ timeout: 60_000 })
+  await secondTake.click()
+
+  await expectBackendDriverState(
+    secondOrderId, DRIVER_STATE.Performer,
+    'тот же водитель успешно назначен на второй заказ после отмены первого',
+  )
+  const secondAssigned = await readOrder(passenger, secondOrderId)
+  expect(Number(secondAssigned.b_state), 'второй заказ принят').toBe(ORDER_STATE.Approved)
+  expectSingleExecutor(secondAssigned, 'второй заказ после назначения')
+
+  // Повторно сверяем оба заказа: первый остаётся отменённым, второй — назначенным.
+  const firstFinal = await readOrder(passenger, firstOrderId)
+  expect(Number(firstFinal.b_state), 'первый parent не был восстановлен').toBe(ORDER_STATE.Canceled)
+  expect(
+    driverStateOf(firstFinal, driver.userId),
+    'историческая child-строка первого заказа остаётся Performer',
+  ).toBe(DRIVER_STATE.Performer)
+  expect(Number(secondAssigned.b_state), 'второй parent находится в Approved').toBe(ORDER_STATE.Approved)
+  expect(driverStateOf(secondAssigned, driver.userId), 'водитель — Performer второго заказа')
+    .toBe(DRIVER_STATE.Performer)
 })
