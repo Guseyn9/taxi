@@ -63,6 +63,18 @@ function readAccount(prefix: string, role: string): IAccount {
   return { login, password, type: readValue(`${prefix}_TYPE`) || 'e-mail' }
 }
 
+/** Реальный пилотный водитель: учётная запись не должна входить в driver-emulator config. */
+export const realDriverAccount = () => readAccount('E2E_REAL_DRIVER', 'реальный пилотный водитель')
+
+/** Реальный пилотный пассажир: учётная запись не должна входить в client-emulator config. */
+export const realPassengerAccount = () => readAccount('E2E_REAL_PASSENGER', 'реальный пилотный пассажир')
+
+export const hasRealDriverAccount = () =>
+  Boolean(readValue('E2E_REAL_DRIVER_LOGIN') && readValue('E2E_REAL_DRIVER_PASSWORD'))
+
+export const hasRealPassengerAccount = () =>
+  Boolean(readValue('E2E_REAL_PASSENGER_LOGIN') && readValue('E2E_REAL_PASSENGER_PASSWORD'))
+
 /** Водитель, которым управляет браузер. */
 export const driverAccount = () => readAccount('E2E_DRIVER', 'водитель')
 
