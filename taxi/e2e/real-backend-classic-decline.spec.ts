@@ -146,7 +146,10 @@ test('RB-E2E-003 — Classic driver refusal returns order to search for second r
     // Карточка назначенного заказа открывается кликом по его pickup-маркеру.
     const pickupMarker = driver1Page.locator(`[title="driver-order-${orderId}"]`)
     await expect(pickupMarker, 'на карте есть pickup-маркер назначенного заказа').toBeVisible({ timeout: 90_000 })
-    await pickupMarker.click()
+    // На карте маркер автомобиля может перекрывать pickup-маркер мышью.
+    // Leaflet Marker доступен с клавиатуры: Enter активирует тот же click-handler.
+    await pickupMarker.focus()
+    await pickupMarker.press('Enter')
     await expect(
       driver1Page.getByTestId('driver-order-cancel-open'),
       'открылась карточка назначенного заказа с действием отказа',
