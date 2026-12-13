@@ -56,6 +56,8 @@ import {
   PASSENGER_STORAGE,
   expectOrderVisibleToPassenger,
   expectPassengerDriverState,
+  passengerDriverId,
+  selectPassengerOrder,
 } from './fixtures/passengerUi'
 
 test.describe.configure({ timeout: 12 * 60 * 1000 })
@@ -209,6 +211,7 @@ test('TEST-E2E-011 — Classic: отказ назначенного водите
   ).toEqual([])
 
   await expectOrderVisibleToPassenger(passengerPage, orderId)
+  await selectPassengerOrder(passengerPage, orderId)
 
   // 2. Второй водитель открывает список заранее. Он должен видеть заказ,
   // затем потерять его после назначения первому и получить снова после отказа.
@@ -233,6 +236,8 @@ test('TEST-E2E-011 — Classic: отказ назначенного водите
     passengerPage, DRIVER_STATE.Performer,
     'пассажир видит назначенного первого водителя',
   )
+  expect(await passengerDriverId(passengerPage), 'пассажиру показан первый водитель')
+    .toBe(driver1.session.userId)
 
   await expect(
     orderCard(driver2.page, orderId),
@@ -290,4 +295,6 @@ test('TEST-E2E-011 — Classic: отказ назначенного водите
     passengerPage, DRIVER_STATE.Performer,
     'пассажир видит второго назначенного водителя',
   )
+  expect(await passengerDriverId(passengerPage), 'пассажиру показан второй водитель')
+    .toBe(driver2.session.userId)
 })
