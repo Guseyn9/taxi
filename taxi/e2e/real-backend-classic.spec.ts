@@ -19,6 +19,7 @@ import {
   clickOrderCard,
   orderCard,
   takeOrderButton,
+  messageModalStatus,
 } from './fixtures/driverUi'
 import {
   PASSENGER_ORDER_POINTS,
@@ -295,6 +296,15 @@ test('RB-E2E-002 — passenger cancels assigned Classic order; same driver accep
       'фиксируем ожидаемый FSM-002: child row остаётся Performer после отмены parent',
     ).toBe(DRIVER_STATE.Performer)
     expect(await isOrderActiveFor(passenger, firstOrderId), 'отменённый заказ исчез из активных').toBe(false)
+
+    // Обычный водитель получает отдельное уведомление об отмене назначенного заказа.
+    // Оно модальное и перекрывает список; закрываем его только после проверки
+    // точного текста, не скрывая произвольные предупреждения или ошибки.
+    const cancellationNotice = driverPage.locator('[data-testid="message-modal"]').filter({ visible: true }).first()
+    await expect(cancellationNotice, 'водитель получил уведомление об отмене').toBeVisible({ timeout: 60_000 })
+    await expect(cancellationNotice).toContainText('The customer cancelled the order')
+    await cancellationNotice.getByTestId('message-modal-close').click()
+    await expect(cancellationNotice, 'уведомление об отмене закрыто водителем').toBeHidden()
 
     // Второй заказ создаётся снова формой пассажира без [E2E]/[DRV] меток.
     // Это проверяет, блокирует ли оставшаяся child-запись Performer следующую работу водителя.
