@@ -106,17 +106,17 @@ setup('второй водитель входит через форму прил
 })
 
 
-// Отдельные учётные записи реального пилотного контура. Они не должны
-// присутствовать в driver-emulator/client-emulator identity config.
-// Вход выполняется без driverEmulator/extEmulator и без localStorage-флага.
+// RB-E2E использует те же E2E_DRIVER / E2E_PASSENGER учётки, что и прежний
+// эмуляторный набор, но сохраняет отдельные storageState после входа без
+// driverEmulator/extEmulator и без localStorage-флага.
 setup('реальный пилотный водитель входит без эмулятора', async({ page, context }) => {
   setup.skip(!hasRealDriverAccount(),
-    'E2E_REAL_DRIVER_LOGIN/E2E_REAL_DRIVER_PASSWORD не заданы — real backend suite не настроен')
+    'E2E_DRIVER_LOGIN/E2E_DRIVER_PASSWORD не заданы — real backend suite не настроен')
   await signIn(page, context, realDriverAccount(), '/driver-order?tab=detailed', REAL_DRIVER_STORAGE)
 })
 
 setup('реальный пилотный пассажир входит без эмулятора', async({ page, context }) => {
   setup.skip(!hasRealPassengerAccount(),
-    'E2E_REAL_PASSENGER_LOGIN/E2E_REAL_PASSENGER_PASSWORD не заданы — real backend suite не настроен')
+    'E2E_PASSENGER_LOGIN/E2E_PASSENGER_PASSWORD не заданы — real backend suite не настроен')
   await signIn(page, context, realPassengerAccount(), PASSENGER_PAGE, REAL_PASSENGER_STORAGE)
 })
