@@ -338,12 +338,15 @@ export const passengerOrderForm = (page: Page) => page.getByTestId('passenger-or
 const pointInput = (page: Page, which: 'from' | 'to') => page.getByTestId(`passenger-order-${which}`)
 
 /**
- * Подсказка нужной точки: источник «Карта» (`official`) и текст адреса. Источник
- * читается атрибутом, а не подписью — подписи «Карта/Личный/Общий» зависят от языка.
+ * Подсказка нужной точки: сначала карта (`official`), также допустим сохранённый
+ * личный адрес (`personal`). Оба варианта выбираются кликом в пользовательском UI;
+ * источник читается атрибутом, а не подписью, зависящей от языка.
  */
 const pointSuggestion = (page: Page, which: 'from' | 'to', point: IPassengerOrderPoint) =>
-  page.locator(`[data-testid="passenger-order-${which}-suggestion"][data-suggestion-source="official"]`)
-    .filter({ hasText: point.match })
+  page.locator(
+    `[data-testid="passenger-order-${which}-suggestion"][data-suggestion-source="official"],` +
+    `[data-testid="passenger-order-${which}-suggestion"][data-suggestion-source="personal"]`,
+  ).filter({ hasText: point.match })
 
 /** Открыть форму заказа пассажира: приложение поднялось, форма свободна для ввода. */
 export async function openPassengerOrderForm(page: Page): Promise<void> {
