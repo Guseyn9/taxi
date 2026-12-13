@@ -6,8 +6,8 @@
  * и принимает через UI. Никаких driverEmulator/extEmulator, localStorage
  * emulator flag, [E2E ...] или [DRV:<id>] меток.
  *
- * Нужны отдельные пилотные учётки, отсутствующие в emulator identity config:
- * E2E_REAL_PASSENGER_* и E2E_REAL_DRIVER_*.
+ * Используются прежние E2E_PASSENGER_* и E2E_DRIVER_* backend-учётки.
+ * Эмуляторный режим приложения при этом не включается.
  */
 
 import { BrowserContext, devices, expect, test } from '@playwright/test'
@@ -70,7 +70,7 @@ async function openSession(
 
 test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', async({ browser }) => {
   test.skip(!hasRealDriverAccount() || !hasRealPassengerAccount(),
-    'Требуются отдельные пилотные учётки E2E_REAL_DRIVER_* и E2E_REAL_PASSENGER_*.')
+    'Требуются существующие E2E_DRIVER_* и E2E_PASSENGER_* учётки.')
   const passenger: ISession = await login(realPassengerAccount(), 'реальный пилотный пассажир')
   const driver: ISession = await login(realDriverAccount(), 'реальный пилотный водитель')
   const car = await getDriverCar(driver)
@@ -94,6 +94,10 @@ test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', as
     expect(new URL(driverPage.url()).searchParams.has('extEmulator')).toBe(false)
     expect(await driverPage.evaluate(() => localStorage.getItem('gruzvill_external_emulator')))
       .toBeNull()
+    const emulatorState = await driverPage.evaluate(() =>
+      JSON.parse(localStorage.getItem('gruzvill_browser_emulator_state_v2') || '{}'))
+    expect(emulatorState.clients?.running ?? false, 'browser client emulator выключен').toBe(false)
+    expect(emulatorState.drivers?.running ?? false, 'browser driver emulator выключен').toBe(false)
 
     // Пассажир создаёт заказ через штатную форму.
     await openPassengerOrderForm(passengerPage)
