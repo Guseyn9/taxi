@@ -1,10 +1,10 @@
 import { test as setup, expect, Page, BrowserContext } from '@playwright/test'
 import fs from 'fs'
 import path from 'path'
-import { IAccount, driver2Account, driverAccount, hasDriver2Account, passengerAccount } from './fixtures/accounts'
+import { IAccount, driver2Account, driverAccount, hasDriver2Account, passengerAccount, realDriverAccount, realPassengerAccount, hasRealDriverAccount, hasRealPassengerAccount } from './fixtures/accounts'
 import { expectAppBooted, stubMapTiles } from './fixtures/appShell'
-import { DRIVER2_STORAGE, DRIVER_PAGE, DRIVER_STORAGE, PICKUP } from './fixtures/driverUi'
-import { PASSENGER_PAGE, PASSENGER_STORAGE } from './fixtures/passengerUi'
+import { DRIVER2_STORAGE, DRIVER_PAGE, DRIVER_STORAGE, REAL_DRIVER_STORAGE, PICKUP } from './fixtures/driverUi'
+import { PASSENGER_PAGE, PASSENGER_STORAGE, REAL_PASSENGER_STORAGE } from './fixtures/passengerUi'
 
 /**
  * Почему форма не пускает дальше. Значения полей не раскрываются — только их
@@ -103,4 +103,20 @@ setup('второй водитель входит через форму прил
   setup.skip(!hasDriver2Account(),
     'E2E_DRIVER2_LOGIN/E2E_DRIVER2_PASSWORD не заданы — сессия второго водителя не создаётся')
   await signIn(page, context, driver2Account(), DRIVER_PAGE, DRIVER2_STORAGE)
+})
+
+
+// Отдельные учётные записи реального пилотного контура. Они не должны
+// присутствовать в driver-emulator/client-emulator identity config.
+// Вход выполняется без driverEmulator/extEmulator и без localStorage-флага.
+setup('реальный пилотный водитель входит без эмулятора', async({ page, context }) => {
+  setup.skip(!hasRealDriverAccount(),
+    'E2E_REAL_DRIVER_LOGIN/E2E_REAL_DRIVER_PASSWORD не заданы — real backend suite не настроен')
+  await signIn(page, context, realDriverAccount(), '/driver-order?tab=detailed', REAL_DRIVER_STORAGE)
+})
+
+setup('реальный пилотный пассажир входит без эмулятора', async({ page, context }) => {
+  setup.skip(!hasRealPassengerAccount(),
+    'E2E_REAL_PASSENGER_LOGIN/E2E_REAL_PASSENGER_PASSWORD не заданы — real backend suite не настроен')
+  await signIn(page, context, realPassengerAccount(), PASSENGER_PAGE, REAL_PASSENGER_STORAGE)
 })
