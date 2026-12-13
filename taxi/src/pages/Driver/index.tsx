@@ -114,7 +114,6 @@ const Driver: React.FC<IProps> = ({
     strictTakeTimers.current.forEach(clearTimeout)
     strictTakeTimers.current = []
   }, [])
-  const [emulatorOrdersEnabled, setEmulatorOrdersEnabled] = useState(() => isAnyBrowserEmulatorModeRunning() || isExternalEmulatorEnabled())
 
   // Выгода заказа зависит от расстояния до точки «Откуда», а такси едет — значит
   // и выгода должна пересчитываться. Селекторы считают её от GPS браузера,
@@ -129,7 +128,6 @@ const Driver: React.FC<IProps> = ({
 
     const syncEmulatorMode = (event?: Event) => {
       const enabled = isAnyBrowserEmulatorModeRunning() || isExternalEmulatorEnabled()
-      setEmulatorOrdersEnabled(enabled)
       clearOrders()
       closeAllModals()
       const payload = {
@@ -158,22 +156,22 @@ const Driver: React.FC<IProps> = ({
   }, [user?.u_role, user?.u_id, getUserCars])
 
   useEffect(() => {
-    if (user?.u_role !== EUserRoles.Driver || !emulatorOrdersEnabled)
+    if (user?.u_role !== EUserRoles.Driver)
       return
     return watchActiveOrders()
-  }, [user?.u_role, emulatorOrdersEnabled, watchActiveOrders])
+  }, [user?.u_role, watchActiveOrders])
 
   useEffect(() => {
-    if (user?.u_role !== EUserRoles.Driver || !emulatorOrdersEnabled)
+    if (user?.u_role !== EUserRoles.Driver)
       return
     return watchReadyOrders()
-  }, [user?.u_role, emulatorOrdersEnabled, watchReadyOrders])
+  }, [user?.u_role, watchReadyOrders])
 
   useEffect(() => {
-    if (user?.u_role !== EUserRoles.Driver || !emulatorOrdersEnabled)
+    if (user?.u_role !== EUserRoles.Driver)
       return
     return watchHistoryOrders()
-  }, [user?.u_role, emulatorOrdersEnabled, watchHistoryOrders])
+  }, [user?.u_role, watchHistoryOrders])
 
   useEffect(() => {
     if (user?.u_role !== EUserRoles.Driver || !user.u_id || !activeOrders)
