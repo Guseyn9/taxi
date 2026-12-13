@@ -15,6 +15,9 @@ export const PASSENGER_PAGE = '/passenger-order'
 /** Сессия пассажира, сохранённая проектом `setup`. */
 export const PASSENGER_STORAGE = path.resolve(__dirname, '../.auth/passenger.json')
 
+/** Сессия пассажира реального пилотного контура. */
+export const REAL_PASSENGER_STORAGE = path.resolve(__dirname, '../.auth/real-passenger.json')
+
 /** Плашка конкретного активного заказа в верхнем списке (components/MiniOrders). */
 export const miniOrderCard = (page: Page, orderId: string) =>
   page.locator(`[data-testid="passenger-mini-order"][data-order-id="${orderId}"]`)
