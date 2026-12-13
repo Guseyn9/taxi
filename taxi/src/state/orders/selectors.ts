@@ -30,25 +30,11 @@ const GEOLOCATION_CHANGE_THRESHOLD_METERS = 100
 // Реэкспорт сохраняет прежнее место импорта для саг и остального кода.
 export { MAX_DRIVER_VISIBLE_ORDER_DISTANCE_KM }
 
-function shouldUseStrictEmulatorOnlyOrders(user: any) {
-  return user?.u_role === EUserRoles.Driver
-}
-
-function shouldForceEmptyDriverOrders(user: any) {
-  return shouldUseStrictEmulatorOnlyOrders(user) && !isAnyBrowserEmulatorModeRunning() && !isExternalEmulatorEnabled()
-}
-
 function filterOrdersForStrictDriverEmulatorMode(
   orders: IOrder[] | null,
   kind: 'active' | 'ready' | 'history',
-  user: any,
+  _user: any,
 ): IOrder[] | null {
-  if (!shouldUseStrictEmulatorOnlyOrders(user))
-    return filterOrdersForBrowserEmulator(orders, kind) as IOrder[] | null
-
-  if (shouldForceEmptyDriverOrders(user))
-    return []
-
   return filterOrdersForBrowserEmulator(orders, kind) as IOrder[] | null
 }
 
@@ -198,7 +184,6 @@ export function order(
   const driverEmulatorMode = isBrowserEmulatorRunning('drivers')
   const user = currentUser(state)
 
-  if (shouldUseStrictEmulatorOnlyOrders(user) && !clientEmulatorMode && !driverEmulatorMode && !isExternalEmulatorEnabled()) return undefined
   if (clientEmulatorMode && !isLocalBrowserEmulatorOrder(currentOrder, 'clients')) return undefined
   if (driverEmulatorMode && !isLocalBrowserEmulatorOrder(currentOrder, 'drivers')) return undefined
   if (!clientEmulatorMode && !driverEmulatorMode && shouldHideOrderFromNormalMode(currentOrder)) return undefined
@@ -294,7 +279,7 @@ export const activeOrders = createSelector(
   (orders, geolocation, car, graph, user): IOrder[] | null => {
     const estimated = estimatedOrders(orders, geolocation, car, graph)?.toArray() ?? null
     const filtered = filterOrdersForStrictDriverEmulatorMode(estimated, 'active', user)
-    const restored = shouldUseStrictEmulatorOnlyOrders(user) ? filtered : restoreDriverRelatedOrdersAfterEmulatorFilter(estimated, filtered, user)
+    const restored = restoreDriverRelatedOrdersAfterEmulatorFilter(estimated, filtered, user)
     const distanceFiltered = filterOrdersByDriverDistance(restored, user)
     const trainingScoped = filterActiveOrdersByTrainingDriver(distanceFiltered, user)
 
