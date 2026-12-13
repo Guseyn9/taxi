@@ -221,7 +221,7 @@ test('RB-E2E-002 — passenger cancels assigned Classic order; same driver accep
       expect(created.body?.status, 'backend принял Classic-заказ').toBe('success')
       expect(watch.requests.length, 'форма отправила ровно один запрос создания').toBe(1)
       expect(created.request.payload.b_custom_comment ?? '', 'нет эмуляторных маркеров')
-        .not.toMatch(/\\[(?:E2E|DRV|CASE)\\b/i)
+        .not.toMatch(/\[(?:E2E|DRV|CASE)\b/i)
       orderIds.push(created.orderId)
       return created.orderId
     } finally {
