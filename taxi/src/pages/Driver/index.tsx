@@ -168,7 +168,7 @@ const Driver: React.FC<IProps> = ({
   }, [user?.u_role, watchReadyOrders])
 
   useEffect(() => {
-    if (user?.u_role !== EUserRoles.Driver || !emulatorOrdersEnabled)
+    if (user?.u_role !== EUserRoles.Driver)
       return
     return watchHistoryOrders()
   }, [user?.u_role, watchHistoryOrders])
