@@ -659,7 +659,7 @@ test('TEST-E2E-010 — Classic: отмена после назначения о�
 
   // ───────────── 4. Тот же водитель получает и принимает следующий заказ ─────────────
   enterStage('4. пассажир создаёт второй заказ после отмены')
-  creationWatch.dispose()
+  creationWatch?.dispose()
   creationWatch = undefined
 
   await openPassengerOrderForm(passengerPage)
