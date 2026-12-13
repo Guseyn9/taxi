@@ -119,6 +119,14 @@ export default defineConfig({
       use: devices['Desktop Chrome'],
     },
     {
+      // RB-E2E-001: отдельные неэмуляторные учётки, форма пассажира и штатный
+      // driver polling без driverEmulator/extEmulator.
+      name: 'real-backend-classic',
+      testMatch: /real-backend-classic\.spec\.ts/,
+      dependencies: ['setup'],
+      use: devices['Desktop Chrome'],
+    },
+    {
       // TEST-E2E-012: пассажир отменяет Standard до назначения водителя через UI.
       name: 'standard-order-cancel-before-assignment',
       testMatch: /standard-order-cancel-before-assignment\.spec\.ts/,
