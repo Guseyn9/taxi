@@ -858,12 +858,6 @@ function* getReadyOrdersSaga() {
 
 function* getHistoryOrdersSaga() {
   const prev = (yield* select(historyOrders)) ?? []
-  const currentUserAtStart = yield* select(userSelector)
-  if (isDriverEmulatorOnlyUiForcedEmpty(currentUserAtStart)) {
-    yield put({ type: ActionTypes.GET_HISTORY_ORDERS_SUCCESS, payload: [] })
-    writeOrdersUiForcedEmpty('emulator_not_running', 'historyOrders', prev)
-    return
-  }
 
   try {
     const response = yield* call(API.getOrders, EOrderTypes.History)
