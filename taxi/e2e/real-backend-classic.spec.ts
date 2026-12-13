@@ -43,6 +43,7 @@ import {
   goOnline,
   login,
   readOrder,
+  isOfferOrderSnapshot,
 } from './fixtures/taxiApi'
 
 test.describe.configure({ timeout: 8 * 60 * 1000 })
@@ -92,7 +93,7 @@ test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', as
     expect(new URL(driverPage.url()).searchParams.has('driverEmulator')).toBe(false)
     expect(new URL(driverPage.url()).searchParams.has('extEmulator')).toBe(false)
     expect(await driverPage.evaluate(() => localStorage.getItem('gruzvill_external_emulator')))
-      .not.toBe('1')
+      .toBeNull()
 
     // Пассажир создаёт заказ через штатную форму.
     await openPassengerOrderForm(passengerPage)
@@ -119,6 +120,7 @@ test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', as
     const initial = await readOrder(passenger, orderId)
     expect(Number(initial.b_state), 'новый Classic-заказ в Processing').toBe(1)
     expect(Number(initial.b_voting ?? 0), 'заказ не является Voting').not.toBe(1)
+    expect(isOfferOrderSnapshot(initial), 'заказ не является Offer').toBe(false)
     expect(initial.drivers ?? [], 'до принятия у заказа нет записей водителей').toHaveLength(0)
     await expectPassengerOrderCreated(passengerPage, orderId)
 
