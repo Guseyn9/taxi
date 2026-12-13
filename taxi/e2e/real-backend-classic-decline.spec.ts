@@ -143,6 +143,14 @@ test('RB-E2E-003 — Classic driver refusal returns order to search for second r
     // Кнопка отказа доступна на карте водителя, а не во вкладке списка.
     // Переключаемся штатной вкладкой, не перезагружая страницу.
     await switchToDriverMap(driver1Page)
+    // Карточка назначенного заказа открывается кликом по его pickup-маркеру.
+    const pickupMarker = driver1Page.locator(`[title="driver-order-${orderId}"]`)
+    await expect(pickupMarker, 'на карте есть pickup-маркер назначенного заказа').toBeVisible({ timeout: 90_000 })
+    await pickupMarker.click()
+    await expect(
+      driver1Page.getByTestId('driver-order-cancel-open'),
+      'открылась карточка назначенного заказа с действием отказа',
+    ).toBeVisible({ timeout: 60_000 })
     // Первый водитель отказывается штатным действием UI.
     await declineAssignedOrder(driver1Page)
     await expect.poll(
