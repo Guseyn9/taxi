@@ -19,6 +19,7 @@ import {
   clickOrderCard,
   orderCard,
   takeOrderButton,
+  messageModalStatus,
 } from './fixtures/driverUi'
 import {
   PASSENGER_ORDER_POINTS,
@@ -296,9 +297,21 @@ test('RB-E2E-002 — passenger cancels assigned Classic order; same driver accep
     ).toBe(DRIVER_STATE.Performer)
     expect(await isOrderActiveFor(passenger, firstOrderId), 'отменённый заказ исчез из активных').toBe(false)
 
-    // После принятия первого заказа приложение штатно переводит водителя на вкладку Map.
-    // Для проверки появления следующего заказа переключаемся на вкладку All тем же
-    // пользовательским действием, которое доступно водителю в интерфейсе.
+    // При отмене пассажиром frontend сообщает водителю об этом предупреждением.
+    // Ждём именно штатное warning-окно и закрываем его настоящим кликом;
+    // не обходим overlay и не скрываем неизвестные ошибки.
+    await expect.poll(() => messageModalStatus(driverPage), {
+      message: 'водитель получил штатное предупреждение об отмене заказа пассажиром',
+      timeout: 90_000,
+      intervals: [250, 500, 1000],
+    }).toBe('warning')
+    const cancellationNotice = driverPage.locator('[data-testid="message-modal"]').filter({ visible: true }).first()
+    await expect(cancellationNotice).toBeVisible()
+    await expect(cancellationNotice).toContainText(/cancel|отмен/i)
+    await cancellationNotice.getByTestId('message-modal-close').click()
+    await expect(cancellationNotice, 'предупреждение закрыто водителем').toBeHidden()
+
+    // После закрытия штатного предупреждения открываем вкладку All обычным кликом.
     await driverPage.locator('.driver-tabs__tab').nth(1).click()
     await expect.poll(() => new URL(driverPage.url()).searchParams.get('tab'))
       .toBe('detailed')
