@@ -56,6 +56,7 @@ import {
   PASSENGER_STORAGE,
   expectOrderVisibleToPassenger,
   expectPassengerDriverState,
+  selectPassengerOrder,
   passengerDriverId,
   selectPassengerOrder,
 } from './fixtures/passengerUi'
