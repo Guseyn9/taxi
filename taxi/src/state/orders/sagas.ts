@@ -45,8 +45,11 @@ const ORDER_POLL_INTERVAL = 5000
 let lastAreasBetweenPointsKey = ''
 const shownClientVotingTimeoutNotifications: Record<string, true> = {}
 
-function isDriverEmulatorOnlyUiForcedEmpty(user: any) {
-  return user?.u_role === EUserRoles.Driver && !isAnyBrowserEmulatorModeRunning() && !isExternalEmulatorEnabled()
+// Driver orders are polled in normal production mode as well as in emulator mode.
+// Emulator-specific filtering remains in selectors.ts; the absence of an emulator
+// must never disable the real driver's backend polling.
+function isDriverEmulatorOnlyUiForcedEmpty(_user: any) {
+  return false
 }
 
 function writeOrdersUiForcedEmpty(reason: string, type: 'activeOrders' | 'readyOrders' | 'historyOrders', previousOrders: IOrder[] = []) {
