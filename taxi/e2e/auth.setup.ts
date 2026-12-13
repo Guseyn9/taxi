@@ -3,7 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { IAccount, driver2Account, driverAccount, hasDriver2Account, passengerAccount, realDriverAccount, realPassengerAccount, hasRealDriverAccount, hasRealPassengerAccount } from './fixtures/accounts'
 import { expectAppBooted, stubMapTiles } from './fixtures/appShell'
-import { DRIVER2_STORAGE, DRIVER_PAGE, DRIVER_STORAGE, REAL_DRIVER_STORAGE, PICKUP } from './fixtures/driverUi'
+import { DRIVER2_STORAGE, DRIVER_PAGE, DRIVER_STORAGE, REAL_DRIVER_STORAGE, REAL_DRIVER2_STORAGE, PICKUP } from './fixtures/driverUi'
 import { PASSENGER_PAGE, PASSENGER_STORAGE, REAL_PASSENGER_STORAGE } from './fixtures/passengerUi'
 
 /**
@@ -119,4 +119,12 @@ setup('реальный пилотный пассажир входит без э
   setup.skip(!hasRealPassengerAccount(),
     'E2E_PASSENGER_LOGIN/E2E_PASSENGER_PASSWORD не заданы — real backend suite не настроен')
   await signIn(page, context, realPassengerAccount(), PASSENGER_PAGE, REAL_PASSENGER_STORAGE)
+})
+
+
+// Второй водитель для RB-E2E-003: отдельная сессия без driverEmulator.
+setup('второй реальный пилотный водитель входит без эмулятора', async({ page, context }) => {
+  setup.skip(!hasDriver2Account(),
+    'E2E_DRIVER2_LOGIN/E2E_DRIVER2_PASSWORD не заданы — RB-E2E-003 недоступен')
+  await signIn(page, context, driver2Account(), '/driver-order?tab=detailed', REAL_DRIVER2_STORAGE)
 })
