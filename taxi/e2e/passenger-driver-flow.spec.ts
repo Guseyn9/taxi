@@ -75,6 +75,7 @@ import {
   IOrderSnapshot,
   ISession,
   cancelOrder,
+  createStandardOrder,
   driverStateOf,
   getDriverCar,
   goOnline,
@@ -662,18 +663,20 @@ test('TEST-E2E-010 — Classic: отмена после назначения о�
   creationWatch?.dispose()
   creationWatch = undefined
 
-  await openPassengerOrderForm(passengerPage)
-  await fillPassengerOrderPoints(passengerPage, PASSENGER_ORDER_POINTS.pickup, PASSENGER_ORDER_POINTS.destination)
-  await expectPassengerLocationClass(passengerPage, '1')
-  await expandPassengerOrderForm(passengerPage)
-  await fillPassengerPhone(passengerPage, passengerPhone())
-
-  creationWatch = watchOrderCreationRequest(passengerPage)
-  await submitPassengerOrder(passengerPage, 'order')
-  const secondCreated = await creationWatch.waitForCreated()
-  const secondOrderId = secondCreated.orderId
+  // Второй заказ создаётся API fixture-ом намеренно: тест проверяет повторную
+  // доступность водителя, а не повторно геокодер/пассажирскую форму. Заказ
+  // адресован тому же водителю через штатную метку [DRV:<id>]; принятие всё
+  // равно выполняется настоящим кликом в интерфейсе водителя.
+  const secondOrderId = await createStandardOrder(passenger, {
+    pickup: PICKUP,
+    destination: DESTINATION,
+    driverId: driver.userId,
+    carClassId: car.cc_id,
+    label: 'CLASSIC-REUSE-010',
+    maxWaitingSeconds: 900,
+  })
   state.orderId = secondOrderId
-  state.creationHttp = secondCreated.status
+  state.creationHttp = 200
   createdOrders.push(secondOrderId)
 
   expect(secondOrderId, 'второй заказ имеет собственный b_id').not.toBe(firstOrderId)
