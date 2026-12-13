@@ -45,9 +45,6 @@ import {
   readOrder,
 } from './fixtures/taxiApi'
 
-test.skip(!hasRealDriverAccount() || !hasRealPassengerAccount(),
-  'Требуются отдельные пилотные учётки E2E_REAL_DRIVER_* и E2E_REAL_PASSENGER_*.')
-
 test.describe.configure({ timeout: 8 * 60 * 1000 })
 
 const DRIVER_LIST_URL = '/driver-order?tab=detailed'
@@ -71,6 +68,8 @@ async function openSession(
 }
 
 test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', async({ browser }) => {
+  test.skip(!hasRealDriverAccount() || !hasRealPassengerAccount(),
+    'Требуются отдельные пилотные учётки E2E_REAL_DRIVER_* и E2E_REAL_PASSENGER_*.')
   const passenger: ISession = await login(realPassengerAccount(), 'реальный пилотный пассажир')
   const driver: ISession = await login(realDriverAccount(), 'реальный пилотный водитель')
   const car = await getDriverCar(driver)
