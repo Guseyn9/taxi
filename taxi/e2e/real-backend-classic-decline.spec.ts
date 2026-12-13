@@ -15,7 +15,7 @@ import {
 import { expectAppBooted, stubMapTiles } from './fixtures/appShell'
 import {
   REAL_DRIVER_STORAGE, REAL_DRIVER2_STORAGE, PICKUP, clickOrderCard,
-  declineAssignedOrder, orderCard, takeOrderButton,
+  declineAssignedOrder, orderCard, takeOrderButton, switchToDriverMap,
 } from './fixtures/driverUi'
 import {
   PASSENGER_ORDER_POINTS, REAL_PASSENGER_STORAGE, expandPassengerOrderForm,
@@ -140,6 +140,9 @@ test('RB-E2E-003 — Classic driver refusal returns order to search for second r
     await expect(orderCard(driver2Page, orderId), 'назначенный заказ исчез у второго водителя')
       .toBeHidden({ timeout: 120_000 })
 
+    // Кнопка отказа доступна на карте водителя, а не во вкладке списка.
+    // Переключаемся штатной вкладкой, не перезагружая страницу.
+    await switchToDriverMap(driver1Page)
     // Первый водитель отказывается штатным действием UI.
     await declineAssignedOrder(driver1Page)
     await expect.poll(
