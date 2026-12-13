@@ -30,7 +30,7 @@ const GEOLOCATION_CHANGE_THRESHOLD_METERS = 100
 // Реэкспорт сохраняет прежнее место импорта для саг и остального кода.
 export { MAX_DRIVER_VISIBLE_ORDER_DISTANCE_KM }
 
-function filterOrdersForStrictDriverEmulatorMode(
+function filterOrdersForDriverMode(
   orders: IOrder[] | null,
   kind: 'active' | 'ready' | 'history',
   _user: any,
@@ -278,7 +278,7 @@ export const activeOrders = createSelector(
   [pureActiveOrders, approximatedCoords, userPrimaryCar, wayGraph, currentUser],
   (orders, geolocation, car, graph, user): IOrder[] | null => {
     const estimated = estimatedOrders(orders, geolocation, car, graph)?.toArray() ?? null
-    const filtered = filterOrdersForStrictDriverEmulatorMode(estimated, 'active', user)
+    const filtered = filterOrdersForDriverMode(estimated, 'active', user)
     const restored = restoreDriverRelatedOrdersAfterEmulatorFilter(estimated, filtered, user)
     const distanceFiltered = filterOrdersByDriverDistance(restored, user)
     const trainingScoped = filterActiveOrdersByTrainingDriver(distanceFiltered, user)
@@ -293,7 +293,7 @@ const pureReadyOrders = ordersGroupSelector(readyOrdersIds)
 export const readyOrders = createSelector(
   [pureReadyOrders, approximatedCoords, userPrimaryCar, wayGraph, currentUser],
   (orders, geolocation, car, graph, user): IOrder[] | null => {
-    const filtered = filterOrdersForStrictDriverEmulatorMode(
+    const filtered = filterOrdersForDriverMode(
       estimatedOrders(orders, geolocation, car, graph)?.toArray() ?? null,
       'ready',
       user,
@@ -309,5 +309,5 @@ const historyOrdersIds = (state: IRootState) =>
 const pureHistoryOrders = ordersGroupSelector(historyOrdersIds)
 export const historyOrders = createSelector(
   [pureHistoryOrders, currentUser],
-  (orders, user): IOrder[] | null => filterOrdersForStrictDriverEmulatorMode(orders?.toArray() ?? null, 'history', user),
+  (orders, user): IOrder[] | null => filterOrdersForDriverMode(orders?.toArray() ?? null, 'history', user),
 )
