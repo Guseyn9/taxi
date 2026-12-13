@@ -33,7 +33,6 @@ export { MAX_DRIVER_VISIBLE_ORDER_DISTANCE_KM }
 function filterOrdersForDriverMode(
   orders: IOrder[] | null,
   kind: 'active' | 'ready' | 'history',
-  _user: any,
 ): IOrder[] | null {
   return filterOrdersForBrowserEmulator(orders, kind) as IOrder[] | null
 }
@@ -278,7 +277,7 @@ export const activeOrders = createSelector(
   [pureActiveOrders, approximatedCoords, userPrimaryCar, wayGraph, currentUser],
   (orders, geolocation, car, graph, user): IOrder[] | null => {
     const estimated = estimatedOrders(orders, geolocation, car, graph)?.toArray() ?? null
-    const filtered = filterOrdersForDriverMode(estimated, 'active', user)
+    const filtered = filterOrdersForDriverMode(estimated, 'active')
     const restored = restoreDriverRelatedOrdersAfterEmulatorFilter(estimated, filtered, user)
     const distanceFiltered = filterOrdersByDriverDistance(restored, user)
     const trainingScoped = filterActiveOrdersByTrainingDriver(distanceFiltered, user)
@@ -296,7 +295,6 @@ export const readyOrders = createSelector(
     const filtered = filterOrdersForDriverMode(
       estimatedOrders(orders, geolocation, car, graph)?.toArray() ?? null,
       'ready',
-      user,
     )
     const trainingScoped = filterReadyOrdersByTrainingDriver(filtered, user)
 
@@ -309,5 +307,5 @@ const historyOrdersIds = (state: IRootState) =>
 const pureHistoryOrders = ordersGroupSelector(historyOrdersIds)
 export const historyOrders = createSelector(
   [pureHistoryOrders, currentUser],
-  (orders, user): IOrder[] | null => filterOrdersForDriverMode(orders?.toArray() ?? null, 'history', user),
+  (orders, user): IOrder[] | null => filterOrdersForDriverMode(orders?.toArray() ?? null, 'history'),
 )
