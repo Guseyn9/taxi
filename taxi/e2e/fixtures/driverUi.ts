@@ -16,6 +16,9 @@ export const DRIVER_STORAGE = path.resolve(__dirname, '../.auth/driver.json')
 /** Сессия водителя реального пилотного контура, без emulator flags. */
 export const REAL_DRIVER_STORAGE = path.resolve(__dirname, '../.auth/real-driver.json')
 
+/** Сессия второго пилотного водителя, также без emulator flags. */
+export const REAL_DRIVER2_STORAGE = path.resolve(__dirname, '../.auth/real-driver2.json')
+
 /** Сессия второго водителя — отдельный файл, общих cookies/localStorage у ролей нет. */
 export const DRIVER2_STORAGE = path.resolve(__dirname, '../.auth/driver2.json')
 
