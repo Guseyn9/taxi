@@ -122,7 +122,7 @@ export default defineConfig({
       // RB-E2E-001: отдельные неэмуляторные учётки, форма пассажира и штатный
       // driver polling без driverEmulator/extEmulator.
       name: 'real-backend-classic',
-      testMatch: /real-backend-classic\\.spec\\.ts/,
+      testMatch: /real-backend-classic\.spec\.ts/,
       dependencies: ['setup'],
       use: devices['Desktop Chrome'],
     },
