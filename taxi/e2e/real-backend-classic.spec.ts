@@ -28,6 +28,9 @@ import {
   expectPassengerLocationClass,
   expectPassengerOrderCreated,
   fillPassengerOrderPoints,
+  cancelPassengerOrder,
+  watchCancelRequests,
+  waitForCancelResponse,
   fillPassengerPhone,
   openPassengerOrderForm,
   selectPassengerOrder,
@@ -39,6 +42,7 @@ import {
   ISession,
   cancelOrder,
   driverStateOf,
+  isOrderActiveFor,
   getDriverCar,
   goOnline,
   login,
@@ -175,6 +179,161 @@ test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', as
           .toBe(3)
       } catch (error) {
         console.error(`RB-E2E CLEANUP FAILED: orderId=${orderId}: ${(error as Error).message}`)
+        test.info().annotations.push({ type: 'cleanup-failed', description: `orderId=${orderId}` })
+      }
+    }
+    await passengerContext.close()
+    await driverContext.close()
+  }
+})
+
+
+test('RB-E2E-002 — passenger cancels assigned Classic order; same driver accepts next order', async({ browser }) => {
+  test.skip(!hasRealDriverAccount() || !hasRealPassengerAccount(),
+    'Требуются существующие E2E_DRIVER_* и E2E_PASSENGER_* учётки.')
+  const passenger: ISession = await login(realPassengerAccount(), 'RB-E2E-002 пассажир')
+  const driver: ISession = await login(realDriverAccount(), 'RB-E2E-002 водитель')
+  const car = await getDriverCar(driver)
+  await goOnline(driver, car, PICKUP)
+
+  const passengerContext = await openSession(browser, REAL_PASSENGER_STORAGE)
+  const driverContext = await openSession(browser, REAL_DRIVER_STORAGE)
+  const passengerPage = await passengerContext.newPage()
+  const driverPage = await driverContext.newPage()
+  const orderIds: string[] = []
+
+  async function createClassicOrder(): Promise<string> {
+    await openPassengerOrderForm(passengerPage)
+    await fillPassengerOrderPoints(
+      passengerPage,
+      PASSENGER_ORDER_POINTS.pickup,
+      PASSENGER_ORDER_POINTS.destination,
+    )
+    await expectPassengerLocationClass(passengerPage, '1')
+    await expandPassengerOrderForm(passengerPage)
+    await fillPassengerPhone(passengerPage, passengerPhone())
+
+    const watch = watchOrderCreationRequest(passengerPage)
+    try {
+      await submitPassengerOrder(passengerPage, 'order')
+      const created = await watch.waitForCreated()
+      expect(created.status, 'HTTP-ответ создания Classic-заказа').toBe(200)
+      expect(created.body?.status, 'backend принял Classic-заказ').toBe('success')
+      expect(watch.requests.length, 'форма отправила ровно один запрос создания').toBe(1)
+      expect(created.request.payload.b_custom_comment ?? '', 'нет эмуляторных маркеров')
+        .not.toMatch(/\\[(?:E2E|DRV|CASE)\\b/i)
+      orderIds.push(created.orderId)
+      return created.orderId
+    } finally {
+      watch.dispose()
+    }
+  }
+
+  async function acceptOrder(orderId: string): Promise<void> {
+    await expect(orderCard(driverPage, orderId), `заказ ${orderId} появился в обычном водительском списке`)
+      .toBeVisible({ timeout: 180_000 })
+    await clickOrderCard(driverPage, orderId)
+    const take = takeOrderButton(driverPage)
+    await expect(take, 'кнопка принятия заказа видна').toBeVisible({ timeout: 60_000 })
+    await expect(take, 'кнопка принятия доступна').toBeEnabled({ timeout: 60_000 })
+    await take.click()
+
+    await expect.poll(async() => driverStateOf(await readOrder(passenger, orderId), driver.userId), {
+      message: `backend назначил водителя на заказ ${orderId}`,
+      timeout: 120_000,
+      intervals: [250, 500, 1000],
+    }).toBe(DRIVER_STATE.Performer)
+
+    const accepted = await readOrder(passenger, orderId)
+    expect(Number(accepted.b_state), 'родительский заказ перешёл в Approved').toBe(2)
+    expect(
+      (accepted.drivers ?? []).filter(item => Number(item.c_state) === DRIVER_STATE.Performer)
+        .map(item => String(item.u_id)),
+      'единственный Performer — проверяемый водитель',
+    ).toEqual([driver.userId])
+  }
+
+  try {
+    await driverPage.goto(DRIVER_LIST_URL)
+    await expectAppBooted(driverPage)
+    expect(new URL(driverPage.url()).searchParams.has('driverEmulator')).toBe(false)
+    expect(new URL(driverPage.url()).searchParams.has('extEmulator')).toBe(false)
+    expect(await driverPage.evaluate(() => localStorage.getItem('gruzvill_external_emulator')))
+      .toBeNull()
+
+    // Первый заказ: создание и принятие проходят через обычные пользовательские UI.
+    const firstOrderId = await createClassicOrder()
+    const firstInitial = await readOrder(passenger, firstOrderId)
+    expect(Number(firstInitial.b_state)).toBe(1)
+    expect(firstInitial.drivers ?? []).toHaveLength(0)
+    await expectPassengerOrderCreated(passengerPage, firstOrderId)
+    await acceptOrder(firstOrderId)
+
+    // Пассажир отменяет уже назначенный заказ штатными кнопками интерфейса.
+    await selectPassengerOrder(passengerPage, firstOrderId)
+    const cancelRequests = watchCancelRequests(passengerPage, firstOrderId)
+    const cancelResponsePromise = waitForCancelResponse(passengerPage, firstOrderId)
+    await cancelPassengerOrder(passengerPage)
+    const cancelResponse = await cancelResponsePromise
+
+    expect(cancelResponse.status, 'HTTP-ответ отмены').toBe(200)
+    expect(cancelResponse.body?.status, 'backend принял отмену пассажира').toBe('success')
+    expect(cancelRequests, 'UI отправил одну команду отмены').toHaveLength(1)
+    expect(cancelRequests[0].action).toBe('set_cancel_state')
+    expect(cancelRequests[0].hasToken).toBe(true)
+
+    await expect.poll(async() => Number((await readOrder(passenger, firstOrderId)).b_state), {
+      message: 'первый заказ перешёл в Canceled',
+      timeout: 90_000,
+      intervals: [250, 500, 1000],
+    }).toBe(3)
+
+    const canceled = await readOrder(passenger, firstOrderId)
+    expect(Number(canceled.b_state)).toBe(3)
+    expect(
+      driverStateOf(canceled, driver.userId),
+      'фиксируем ожидаемый FSM-002: child row остаётся Performer после отмены parent',
+    ).toBe(DRIVER_STATE.Performer)
+    expect(await isOrderActiveFor(passenger, firstOrderId), 'отменённый заказ исчез из активных').toBe(false)
+
+    // Второй заказ создаётся снова формой пассажира без [E2E]/[DRV] меток.
+    // Это проверяет, блокирует ли оставшаяся child-запись Performer следующую работу водителя.
+    const secondOrderId = await createClassicOrder()
+    const secondInitial = await readOrder(passenger, secondOrderId)
+    expect(Number(secondInitial.b_state)).toBe(1)
+    expect(secondInitial.drivers ?? []).toHaveLength(0)
+    await expectPassengerOrderCreated(passengerPage, secondOrderId)
+    await acceptOrder(secondOrderId)
+
+    const firstAfterSecond = await readOrder(passenger, firstOrderId)
+    expect(Number(firstAfterSecond.b_state), 'первый заказ остаётся Canceled').toBe(3)
+    expect(
+      driverStateOf(firstAfterSecond, driver.userId),
+      'старая child-запись первого заказа не меняется',
+    ).toBe(DRIVER_STATE.Performer)
+
+    await selectPassengerOrder(passengerPage, secondOrderId)
+    await expectPassengerDriverPanel(
+      passengerPage,
+      secondOrderId,
+      { state: DRIVER_STATE.Performer, driverId: driver.userId },
+      'пассажир видит того же водителя у второго заказа',
+    )
+
+    test.info().annotations.push({
+      type: 'real-backend',
+      description: `firstOrderId=${firstOrderId}; secondOrderId=${secondOrderId}; driverId=${driver.userId}; firstParent=3; firstChild=3; emulator=false`,
+    })
+  } finally {
+    for (const orderId of orderIds) {
+      try {
+        const snapshot = await readOrder(passenger, orderId)
+        if (Number(snapshot.b_state) !== 3)
+          await cancelOrder(passenger, orderId)
+        await expect.poll(async() => Number((await readOrder(passenger, orderId)).b_state))
+          .toBe(3)
+      } catch (error) {
+        console.error(`RB-E2E-002 CLEANUP FAILED: orderId=${orderId}: ${(error as Error).message}`)
         test.info().annotations.push({ type: 'cleanup-failed', description: `orderId=${orderId}` })
       }
     }
