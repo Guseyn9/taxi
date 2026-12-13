@@ -15,7 +15,7 @@ import { getApiErrorMessage } from '../../tools/apiMessages'
 import { getStableRemainingLifetimeSeconds } from '../../tools/reliableTime'
 import { getPassengerConfirmedChoice } from '../../tools/driverOffer'
 import { getOrderIdText } from '../../tools/orderId'
-import { getVisibleBrowserEmulatorOrderIds, isAnyBrowserEmulatorModeRunning, isExternalEmulatorEnabled } from '../../tools/emulatorMode'
+import { isExternalEmulatorEnabled } from '../../tools/emulatorMode'
 import { writeFlowEvent } from '../../tools/flowLog'
 import { writeRawLog } from '../../tools/rawLog'
 import { buildOrderDecisionContext } from '../../tools/orderDecisionContext'
@@ -44,26 +44,6 @@ const ORDER_POLL_INTERVAL = 5000
 
 let lastAreasBetweenPointsKey = ''
 const shownClientVotingTimeoutNotifications: Record<string, true> = {}
-
-function isDriverEmulatorOnlyUiForcedEmpty(user: any) {
-  return user?.u_role === EUserRoles.Driver && !isAnyBrowserEmulatorModeRunning() && !isExternalEmulatorEnabled()
-}
-
-function writeOrdersUiForcedEmpty(reason: string, type: 'activeOrders' | 'readyOrders' | 'historyOrders', previousOrders: IOrder[] = []) {
-  const payload = {
-    source: 'orders-saga',
-    screen: 'OrdersSaga',
-    uiState: 'EmulatorOnlyGate',
-    reason,
-    type,
-    previousCount: previousOrders.length,
-    previousOrderIds: previousOrders.map(order => order.b_id),
-    visibleEmulatorOrderIds: getVisibleBrowserEmulatorOrderIds(),
-  }
-
-  writeFlowEvent('ORDERS_UI_FORCED_EMPTY', { data: payload })
-  writeRawLog('ORDERS_UI_FORCED_EMPTY', payload)
-}
 
 function isAndroidChromeRuntime() {
   if (typeof navigator === 'undefined')
@@ -508,55 +488,6 @@ function* getActiveOrdersSaga() {
   const pollStartedAt = Date.now()
   const currentUserAtStart = yield* select(userSelector)
 
-  if (isDriverEmulatorOnlyUiForcedEmpty(currentUserAtStart)) {
-    // Состояние гейта значениями: строка `emulator_not_running` — вывод из них,
-    // и при смене правила доступности она устареет, а эти факты нет.
-    const emulatorGateFacts = {
-      driverRole: currentUserAtStart?.u_role === EUserRoles.Driver,
-      emulatorAnyModeRunning: isAnyBrowserEmulatorModeRunning(),
-      externalEmulatorEnabled: isExternalEmulatorEnabled(),
-    }
-
-    writeFlowEvent('ACTIVE_ORDERS_REQUEST_SKIPPED', {
-      driverId: currentUserAtStart?.u_id ?? null,
-      screen: 'OrdersSaga',
-      uiState: 'EmulatorOnlyGate',
-      data: {
-        ...emulatorGateFacts,
-        type: 'activeOrders',
-        previousCount: prev.length,
-        previousOrderIds: prev.map(order => order.b_id),
-        // LEGACY: вывод старой модели, см. tools/legacyLogReasons.ts.
-        reason: 'emulator_not_running',
-      },
-    })
-    writeRawLog('ACTIVE_ORDERS_REQUEST_SKIPPED', {
-      source: 'orders-saga',
-      screen: 'OrdersSaga',
-      uiState: 'EmulatorOnlyGate',
-      driverId: currentUserAtStart?.u_id ?? null,
-      ...emulatorGateFacts,
-      type: 'activeOrders',
-      previousCount: prev.length,
-      previousOrderIds: prev.map(order => order.b_id),
-      reason: 'emulator_not_running',
-    })
-    // Decision Log: пустой список — тоже решение. Матрица зафиксирует состояние
-    // эмуляторного гейта, из-за которого заказы до водителя не дошли.
-    trackOrderDecisions({
-      stage: 'SELECTOR',
-      orders: prev,
-      visibleOrderIds: [],
-      context: buildOrderDecisionContext({ user: currentUserAtStart, activeOrders: prev }),
-      legacyReasonOf: () => 'emulator_not_running',
-    })
-
-    yield put(setSelectedOrder(null))
-    yield put({ type: ActionTypes.GET_ACTIVE_ORDERS_SUCCESS, payload: [] })
-    writeOrdersUiForcedEmpty('emulator_not_running', 'activeOrders', prev)
-    return
-  }
-
   writeFlowEvent('POLL_REQUEST', {
     screen: 'OrdersSaga',
     uiState: 'ActiveOrdersPolling',
@@ -859,12 +790,6 @@ const readyOrdersAutoDriveAttempted: Record<string, true> = {}
 function* getReadyOrdersSaga() {
   const prev = (yield* select(readyOrders)) ?? []
   const currentUserAtStart = yield* select(userSelector)
-  if (isDriverEmulatorOnlyUiForcedEmpty(currentUserAtStart)) {
-    yield put({ type: ActionTypes.GET_READY_ORDERS_SUCCESS, payload: [] })
-    writeOrdersUiForcedEmpty('emulator_not_running', 'readyOrders', prev)
-    return
-  }
-
   // Машин у водителя нет. Когда основная машина появится, следующий цикл сам
   // пойдёт в API.
   if ((yield* select(userPrimaryCarSelector)) === null) {
