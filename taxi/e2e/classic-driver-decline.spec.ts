@@ -58,7 +58,6 @@ import {
   expectPassengerDriverState,
   selectPassengerOrder,
   passengerDriverId,
-  selectPassengerOrder,
 } from './fixtures/passengerUi'
 
 test.describe.configure({ timeout: 12 * 60 * 1000 })
