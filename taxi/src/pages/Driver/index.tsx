@@ -162,7 +162,7 @@ const Driver: React.FC<IProps> = ({
   }, [user?.u_role, watchActiveOrders])
 
   useEffect(() => {
-    if (user?.u_role !== EUserRoles.Driver || !emulatorOrdersEnabled)
+    if (user?.u_role !== EUserRoles.Driver)
       return
     return watchReadyOrders()
   }, [user?.u_role, watchReadyOrders])
