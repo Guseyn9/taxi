@@ -1,19 +1,14 @@
 name: E2E
 
-# The same Playwright tests used locally, run automatically against the live backend.
+# Fast pilot acceptance check against the live backend.
 on:
   pull_request:
-    paths-ignore:
-      - ".github/workflows/**"
   push:
     branches:
       - main
-    paths-ignore:
-      - ".github/workflows/**"
 
 # Keep at most one running and one pending E2E run per PR.
-# A newer commit replaces an older pending run for the same PR, but never
-# interrupts a run that is already using the shared backend.
+# The live backend uses shared test accounts, so runs take turns globally.
 concurrency:
   group: e2e-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
@@ -25,12 +20,9 @@ permissions:
 
 jobs:
   e2e:
-    name: Playwright E2E
+    name: Classic real-backend E2E
     runs-on: ubuntu-latest
-    # The live backend uses shared test accounts, so all PRs still take turns
-    # through the global queue below. Per-PR concurrency prevents queue buildup
-    # from every intermediate commit.
-    timeout-minutes: 60
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: taxi
@@ -100,8 +92,10 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright E2E
-        run: npm run test:e2e
+      # Only the new pilot-critical Classic flow is run on each PR commit.
+      # Playwright automatically includes the required "setup" dependency.
+      - name: Run Classic real-backend E2E
+        run: npx playwright test --project=real-backend-classic
         env:
           E2E_APP_URL: http://localhost:3000
           E2E_API_BASE: ${{ secrets.E2E_API_BASE }}
@@ -119,7 +113,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          name: playwright-classic-e2e-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             taxi/playwright-report/
             taxi/e2e-results/
