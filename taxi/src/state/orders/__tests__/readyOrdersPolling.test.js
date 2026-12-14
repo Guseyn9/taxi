@@ -147,6 +147,21 @@ afterEach(() => {
 
 describe('опрос готовых заказов: штатный путь не сломан', () => {
 
+  it('обычный водительский backend polling работает без флага внешнего эмулятора', async() => {
+    window.localStorage.clear()
+    const API = mockApi()
+    API.getOrders.mockResolvedValue(ok([ORDER]))
+
+    const polling = startPolling({ primaryCar: CAR })
+    await settle()
+
+    expect(window.localStorage.getItem(
+      require('../../../tools/emulatorMode').EXTERNAL_EMULATOR_FLAG_KEY)).toBeNull()
+    expect(API.getOrders).toHaveBeenCalledTimes(1)
+    expect(polling.successes()).toBe(1)
+    expect(polling.getState().orders.readyOrders.toArray()).toEqual([ORDER.b_id])
+  })
+
   it('машина есть: запрос, SUCCESS, список в store и следующий цикл (AC-5)', async() => {
     const API = mockApi()
     API.getOrders.mockResolvedValue(ok([ORDER]))

@@ -284,6 +284,72 @@ async function respondToVoting(role: IRole, orderId: string): Promise<void> {
   await confirmActionResult(role.page, 'success', `${role.title}: приложение подтвердило отклик`)
 }
 
+test('А.1.2-N — два кандидата: пассажир не выбирает и продлевает ожидание', async() => {
+  const orderId = await createVotingOrder(passenger, {
+    pickup: PICKUP,
+    destination: DESTINATION,
+    carClassId: driver1.car.cc_id,
+    label: 'A12-NO-SELECTION',
+    maxWaitingSeconds: 600,
+  })
+  createdOrders.push(orderId)
+
+  await expectOrderVisibleToPassenger(passengerPage, orderId)
+  await openOrderCard(driver1.page, orderId)
+  await openOrderCard(driver2.page, orderId)
+
+  await respondToVoting(driver1, orderId)
+  await expectBackendState(orderId, driver1, DRIVER_STATE.Considering, 'водитель 1 стал кандидатом')
+  await respondToVoting(driver2, orderId)
+  await expectBackendState(orderId, driver2, DRIVER_STATE.Considering, 'водитель 2 стал кандидатом')
+
+  await openPassengerVotingOrder(passengerPage, orderId)
+  await expectVotingCandidates(passengerPage, [driver1.session.userId, driver2.session.userId])
+
+  // Пассажир намеренно не нажимает «Выбрать». Оба водителя остаются
+  // кандидатами, заказ продолжает ожидать решения, исполнителя нет.
+  const beforeExtension = await readOrder(passenger, orderId)
+  expect(Number(beforeExtension.b_state), 'заказ остаётся в Processing без выбора')
+    .toBe(ORDER_STATE.Processing)
+  expect(performersOf(beforeExtension), 'исполнитель не назначен')
+    .toEqual([])
+  expect(
+    [driver1, driver2].map(role => driverStateOf(beforeExtension, role.session.userId)),
+    'оба откликнувшихся водителя остаются кандидатами',
+  ).toEqual([DRIVER_STATE.Considering, DRIVER_STATE.Considering])
+
+  // Проверяем штатное продление через пассажирский UI, не вызывая API напрямую.
+  const oldDeadline = Date.parse(String(beforeExtension.b_max_waiting ?? ''))
+  expect(Number.isFinite(oldDeadline), 'backend вернул срок ожидания').toBe(true)
+  const extendButton = passengerPage.locator('.passenger-voting-form__waiting-extend').first()
+  await expect(extendButton, 'пассажиру доступно продление ожидания').toBeVisible({ timeout: 60_000 })
+  const extensionResponse = passengerPage.waitForResponse(response =>
+    response.request().method() === 'POST' &&
+    response.url().includes(`/drive/get/${orderId}`) &&
+    (response.request().postData() ?? '').includes('set_waiting_time'))
+  await extendButton.click()
+  const response = await extensionResponse
+  expect(response.status(), 'backend принял продление').toBe(200)
+  expect((await response.json())?.status, 'приложение подтвердило продление').toBe('success')
+
+  await expect.poll(async() => {
+    const updated = await readOrder(passenger, orderId)
+    const deadline = Date.parse(String(updated.b_max_waiting ?? ''))
+    return deadline - oldDeadline
+  }, { message: 'срок ожидания увеличился после клика пассажира', timeout: 30_000 })
+    .toBeGreaterThanOrEqual(180_000 - 1_000)
+
+  const afterExtension = await readOrder(passenger, orderId)
+  expect(Number(afterExtension.b_state), 'после продления заказ всё ещё ожидает выбора')
+    .toBe(ORDER_STATE.Processing)
+  expect(performersOf(afterExtension), 'после продления исполнитель не появился сам')
+    .toEqual([])
+  expect(
+    [driver1, driver2].map(role => driverStateOf(afterExtension, role.session.userId)),
+    'оба кандидата сохраняют Considering после продления',
+  ).toEqual([DRIVER_STATE.Considering, DRIVER_STATE.Considering])
+})
+
 test('А.1.2 — голосование: от создания заказа до начала поездки', async() => {
   // ШАГ 1. Предусловие: у пассажира есть голосовой заказ, общий для обоих
   // водителей и с ожиданием из доверенного окна.

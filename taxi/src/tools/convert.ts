@@ -81,6 +81,24 @@ export const convertOrder = (order: any): IOrder => {
         'b_voting',
       ],
       customKeys: {
+        // Backend возвращает max_waiting_datetime как b_max_waiting (DATETIME),
+        // а UI использует b_max_waiting как длительность в секундах. Приводим
+        // deadline к интервалу от planned start (либо create_datetime для
+        // немедленного заказа), который backend использует в editWaitingTime.
+        b_max_waiting: () => {
+          const raw = order.b_max_waiting
+          if (typeof raw === 'number' || /^\d+$/.test(String(raw ?? '').trim()))
+            return Number(raw)
+
+          const deadline = parseMomentDate(raw)
+          const plannedStart = parseMomentDate(order.b_start_datetime)
+          const createdAt = parseMomentDate(order.b_created)
+          const start = plannedStart.isValid() ? plannedStart : createdAt
+
+          return deadline.isValid() && start.isValid() ?
+            Math.max(0, Math.round(deadline.diff(start, 'seconds', true))) :
+            undefined
+        },
         drivers: () => order.drivers?.map((item: any) => convertDriver(item)),
       },
     },

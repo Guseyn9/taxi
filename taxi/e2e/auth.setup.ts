@@ -1,10 +1,10 @@
 import { test as setup, expect, Page, BrowserContext } from '@playwright/test'
 import fs from 'fs'
 import path from 'path'
-import { IAccount, driver2Account, driverAccount, hasDriver2Account, passengerAccount } from './fixtures/accounts'
+import { IAccount, driver2Account, driverAccount, hasDriver2Account, passengerAccount, realDriverAccount, realPassengerAccount, hasRealDriverAccount, hasRealPassengerAccount } from './fixtures/accounts'
 import { expectAppBooted, stubMapTiles } from './fixtures/appShell'
-import { DRIVER2_STORAGE, DRIVER_PAGE, DRIVER_STORAGE, PICKUP } from './fixtures/driverUi'
-import { PASSENGER_PAGE, PASSENGER_STORAGE } from './fixtures/passengerUi'
+import { DRIVER2_STORAGE, DRIVER_PAGE, DRIVER_STORAGE, REAL_DRIVER_STORAGE, REAL_DRIVER2_STORAGE, PICKUP } from './fixtures/driverUi'
+import { PASSENGER_PAGE, PASSENGER_STORAGE, REAL_PASSENGER_STORAGE } from './fixtures/passengerUi'
 
 /**
  * Почему форма не пускает дальше. Значения полей не раскрываются — только их
@@ -103,4 +103,28 @@ setup('второй водитель входит через форму прил
   setup.skip(!hasDriver2Account(),
     'E2E_DRIVER2_LOGIN/E2E_DRIVER2_PASSWORD не заданы — сессия второго водителя не создаётся')
   await signIn(page, context, driver2Account(), DRIVER_PAGE, DRIVER2_STORAGE)
+})
+
+
+// RB-E2E использует те же E2E_DRIVER / E2E_PASSENGER учётки, что и прежний
+// эмуляторный набор, но сохраняет отдельные storageState после входа без
+// driverEmulator/extEmulator и без localStorage-флага.
+setup('реальный пилотный водитель входит без эмулятора', async({ page, context }) => {
+  setup.skip(!hasRealDriverAccount(),
+    'E2E_DRIVER_LOGIN/E2E_DRIVER_PASSWORD не заданы — real backend suite не настроен')
+  await signIn(page, context, realDriverAccount(), '/driver-order?tab=detailed', REAL_DRIVER_STORAGE)
+})
+
+setup('реальный пилотный пассажир входит без эмулятора', async({ page, context }) => {
+  setup.skip(!hasRealPassengerAccount(),
+    'E2E_PASSENGER_LOGIN/E2E_PASSENGER_PASSWORD не заданы — real backend suite не настроен')
+  await signIn(page, context, realPassengerAccount(), PASSENGER_PAGE, REAL_PASSENGER_STORAGE)
+})
+
+
+// Второй водитель для RB-E2E-003: отдельная сессия без driverEmulator.
+setup('второй реальный пилотный водитель входит без эмулятора', async({ page, context }) => {
+  setup.skip(!hasDriver2Account(),
+    'E2E_DRIVER2_LOGIN/E2E_DRIVER2_PASSWORD не заданы — RB-E2E-003 недоступен')
+  await signIn(page, context, driver2Account(), '/driver-order?tab=detailed', REAL_DRIVER2_STORAGE)
 })

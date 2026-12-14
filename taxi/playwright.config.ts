@@ -76,6 +76,14 @@ export default defineConfig({
       use: devices['Desktop Chrome'],
     },
     {
+      // Отдельные проверки продления и истечения таймера Voting; запускаются
+      // независимо от длинного полного сценария с двумя водителями.
+      name: 'voting-lifecycle',
+      testMatch: /voting-lifecycle\.spec\.ts/,
+      dependencies: ['setup'],
+      use: devices['Desktop Chrome'],
+    },
+    {
       // А.1.3: тоже три роли — на один заказ приходят два РАЗНЫХ предложения,
       // и пассажир выбирает одно из них. Контексты тест открывает сам.
       name: 'offer-order',
@@ -115,6 +123,14 @@ export default defineConfig({
       // замерен разведкой (e2e/README.md, TEST-E2E-008).
       name: 'passenger-order-creation',
       testMatch: /passenger-order-creation\.spec\.ts/,
+      dependencies: ['setup'],
+      use: devices['Desktop Chrome'],
+    },
+    {
+      // RB-E2E-001: отдельные неэмуляторные учётки, форма пассажира и штатный
+      // driver polling без driverEmulator/extEmulator.
+      name: 'real-backend-classic',
+      testMatch: /real-backend-classic.*\.spec\.ts/,
       dependencies: ['setup'],
       use: devices['Desktop Chrome'],
     },

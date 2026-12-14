@@ -3011,6 +3011,7 @@ function DriverOrderMapModeContent({
             <Marker
               key={getTripStopKey(stop)}
               position={[stop.lat, stop.lng]}
+              title={isPickup ? `driver-order-${stop.order.b_id}` : undefined}
               icon={new L.Icon({
                 iconUrl: isPickup ? images.markerFrom : images.markerTo,
                 iconSize: isPickup ? [35, 41] : [36, 41],

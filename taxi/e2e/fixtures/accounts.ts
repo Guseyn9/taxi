@@ -85,6 +85,19 @@ export const hasDriver2Account = () =>
 /** Пассажир: создаёт голосовой заказ и выбирает водителя. */
 export const passengerAccount = () => readAccount('E2E_PASSENGER', 'пассажир')
 
+/** Наличие уже используемых E2E-учёток; они же применяются driver-emulator. */
+export const hasDriverAccount = () =>
+  Boolean(readValue('E2E_DRIVER_LOGIN') && readValue('E2E_DRIVER_PASSWORD'))
+
+export const hasPassengerAccount = () =>
+  Boolean(readValue('E2E_PASSENGER_LOGIN') && readValue('E2E_PASSENGER_PASSWORD'))
+
+/** RB-E2E использует те же реальные backend-аккаунты, но без emulator flags. */
+export const realDriverAccount = driverAccount
+export const realPassengerAccount = passengerAccount
+export const hasRealDriverAccount = hasDriverAccount
+export const hasRealPassengerAccount = hasPassengerAccount
+
 /**
  * Телефон, который тест вводит в форму заказа пассажира (TEST-E2E-008). Только
  * цифры маски gruzvill (`+233(___)-___-___`); задать другой можно через
