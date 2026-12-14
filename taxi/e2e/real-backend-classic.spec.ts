@@ -20,6 +20,9 @@ import {
   orderCard,
   takeOrderButton,
   messageModalStatus,
+  switchToDriverMap,
+  driverMapAction,
+  expectDriverMapState,
 } from './fixtures/driverUi'
 import {
   PASSENGER_ORDER_POINTS,
@@ -167,9 +170,59 @@ test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', as
       'пассажир видит назначенного водителя',
     )
 
+    // Продолжаем тот же реальный Classic-заказ через водительскую карту.
+    // Выбор pickup-маркера открывает действие именно для этого заказа.
+    await switchToDriverMap(driverPage)
+    const pickupMarker = driverPage.locator(`[title="driver-order-${orderId}"]`)
+    await expect(pickupMarker, 'на карте есть pickup-маркер назначенного заказа')
+      .toBeVisible({ timeout: 90_000 })
+    await pickupMarker.evaluate((element: HTMLElement) => element.click())
+
+    const primaryAction = driverMapAction(driverPage, orderId)
+    await expectDriverMapState(
+      driverPage, orderId, DRIVER_STATE.Performer,
+      'после выбора маркера карта показывает действие для назначенного водителя',
+    )
+    await expect(primaryAction).toBeEnabled()
+    await primaryAction.click()
+
+    await expect.poll(
+      async() => driverStateOf(await readOrder(passenger, orderId!), driver.userId),
+      {
+        message: 'после нажатия «Поехал» backend сохранил Arrived',
+        timeout: 90_000,
+        intervals: [250, 500, 1000],
+      },
+    ).toBe(DRIVER_STATE.Arrived)
+    await expectDriverMapState(
+      driverPage, orderId, DRIVER_STATE.Arrived,
+      'карта показывает состояние Arrived после ответа backend',
+    )
+
+    await expect(primaryAction).toBeEnabled()
+    await primaryAction.click()
+    await expect.poll(
+      async() => driverStateOf(await readOrder(passenger, orderId!), driver.userId),
+      {
+        message: 'после нажатия «Приехал» backend сохранил Started',
+        timeout: 90_000,
+        intervals: [250, 500, 1000],
+      },
+    ).toBe(DRIVER_STATE.Started)
+    await expectDriverMapState(
+      driverPage, orderId, DRIVER_STATE.Started,
+      'карта показывает состояние Started после ответа backend',
+    )
+
+    const started = await readOrder(passenger, orderId)
+    expect(Number(started.b_state), 'родительский Classic-заказ остаётся Approved во время поездки')
+      .toBe(2)
+    expect(driverStateOf(started, driver.userId), 'водитель находится в Started')
+      .toBe(DRIVER_STATE.Started)
+
     test.info().annotations.push({
       type: 'real-backend',
-      description: `orderId=${orderId}; driverId=${driver.userId}; emulator=false; parentState=${accepted.b_state}`,
+      description: `orderId=${orderId}; driverId=${driver.userId}; emulator=false; parentState=${started.b_state}; driverState=Started`,
     })
   } finally {
     creationWatch?.dispose()
