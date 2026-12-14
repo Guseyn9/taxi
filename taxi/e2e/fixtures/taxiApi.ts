@@ -246,6 +246,8 @@ export interface ICreateOrderOptions {
    * (pages/Passenger/VotingForm.tsx, getChoiceOrderMaxWaitingSeconds).
    */
   readonly maxWaitingSeconds?: number
+  /** Смещение планового старта; 0 нужно для коротких тестов таймера. */
+  readonly startDelayMinutes?: number
 }
 
 /** Совпадает с ICreateOrderOptions; имя оставлено ради прежних вызовов. */
@@ -266,7 +268,7 @@ function orderPayload(options: ICreateOrderOptions): Record<string, unknown> {
     b_destination_latitude: String(options.destination.latitude),
     b_destination_longitude: String(options.destination.longitude),
     b_contact: '+70000000000',
-    b_start_datetime: startDatetime(2),
+    b_start_datetime: startDatetime(options.startDelayMinutes ?? 2),
     b_passengers_count: 1,
     b_payment_way: 1,
     b_max_waiting: options.maxWaitingSeconds ?? 7200,
