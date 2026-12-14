@@ -1916,7 +1916,7 @@ function getChoiceWaitingIntervalSeconds() {
 }
 
 function getChoiceOrderElapsedSeconds(order: IOrder) {
-  const startedAt = getOrderCreatedTimestamp(order)
+  const startedAt = getOrderWaitingStartedTimestamp(order)
   if (!startedAt)
     return null
 
@@ -1928,8 +1928,10 @@ function normalizeSeconds(value: unknown, fallback: number = 0) {
   return Number.isFinite(numberValue) ? Math.max(0, Math.round(numberValue)) : fallback
 }
 
-function getOrderCreatedTimestamp(order: IOrder) {
-  return getReliableTimestamp(order.b_created || order.b_start_datetime)
+function getOrderWaitingStartedTimestamp(order: IOrder) {
+  // Backend рассчитывает max_waiting_datetime от datetime_start_plan,
+  // а для немедленного заказа — от create_datetime.
+  return getReliableTimestamp(order.b_start_datetime) ?? getReliableTimestamp(order.b_created)
 }
 
 function getLockedDriverStatusKey(driver: IDriver) {
