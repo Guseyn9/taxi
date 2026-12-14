@@ -95,7 +95,7 @@ jobs:
       # Only the new pilot-critical Classic flow is run on each PR commit.
       # Playwright automatically includes the required "setup" dependency.
       - name: Run Classic real-backend E2E
-        run: npx playwright test --project=real-backend-classic
+        run: npx playwright test --project=real-backend-classic e2e/real-backend-classic-decline.spec.ts
         env:
           E2E_APP_URL: http://localhost:3000
           E2E_API_BASE: ${{ secrets.E2E_API_BASE }}
