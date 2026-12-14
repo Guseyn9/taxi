@@ -12,7 +12,8 @@ import { expectAppBooted, stubMapTiles } from './fixtures/appShell'
 import {
   cancelOrder, createVotingOrder, ISession, login, readOrder,
 } from './fixtures/taxiApi'
-import { DESTINATION, PASSENGER_STORAGE, PICKUP, miniOrderCard } from './fixtures/passengerUi'
+import { PASSENGER_STORAGE, miniOrderCard } from './fixtures/passengerUi'
+import { DESTINATION, PICKUP } from './fixtures/driverUi'
 
 test.describe.configure({ timeout: 4 * 60 * 1000 })
 
