@@ -79,7 +79,7 @@ export default defineConfig({
       // Отдельные проверки продления и истечения таймера Voting; запускаются
       // независимо от длинного полного сценария с двумя водителями.
       name: 'voting-lifecycle',
-      testMatch: /voting-lifecycle\\.spec\\.ts/,
+      testMatch: /voting-lifecycle\.spec\.ts/,
       dependencies: ['setup'],
       use: devices['Desktop Chrome'],
     },
