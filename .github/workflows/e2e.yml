@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   e2e:
-    name: Classic real-backend E2E
+    name: Targeted real-backend E2E
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -92,10 +92,10 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      # Only the new pilot-critical Classic flow is run on each PR commit.
-      # Playwright automatically includes the required "setup" dependency.
-      - name: Run Classic real-backend E2E
-        run: npx playwright test --project=real-backend-classic e2e/real-backend-classic-decline.spec.ts
+      # Only pilot-critical lifecycle scenarios are run on each PR commit; the full
+      # suite remains manual. Playwright includes the required setup dependency.
+      - name: Run targeted real-backend E2E
+        run: npx playwright test e2e/real-backend-classic-decline.spec.ts e2e/voting-lifecycle.spec.ts
         env:
           E2E_APP_URL: http://localhost:3000
           E2E_API_BASE: ${{ secrets.E2E_API_BASE }}
