@@ -37,6 +37,7 @@ async function createOrder(label: string, maxWaitingSeconds: number): Promise<st
     destination: DESTINATION,
     label,
     maxWaitingSeconds,
+    startDelayMinutes: 0,
   })
   createdOrders.push(orderId)
   const order = await readOrder(passenger, orderId)
@@ -143,13 +144,10 @@ test('VOTE-LIFECYCLE-002 — истечение таймера в открыто
 
 test('VOTE-LIFECYCLE-003 — backend сам не отменяет просроченное голосование без браузера', async() => {
   const orderId = await createOrder('VOTE-LIFECYCLE-003', 20)
-  const before = await readOrder(passenger, orderId)
-  const deadline = timestamp(before.b_max_waiting, 'b_max_waiting')
-
   // Страница закрыта: ни один клиентский таймер не может отправить отмену.
   await page.close()
-  const waitMs = Math.max(0, deadline - Date.now()) + 5_000
-  await new Promise(resolve => setTimeout(resolve, waitMs))
+  // У заказа интервал 20 секунд и плановый старт — сейчас; ждём с запасом.
+  await new Promise(resolve => setTimeout(resolve, 30_000))
 
   const after = await readOrder(passenger, orderId)
   expect(Number(after.b_state), 'без браузера backend должен показать фактическое состояние')
