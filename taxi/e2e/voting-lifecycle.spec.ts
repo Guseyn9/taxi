@@ -10,7 +10,7 @@ import { BrowserContext, devices, expect, Page, test } from '@playwright/test'
 import { appUrl, passengerAccount } from './fixtures/accounts'
 import { expectAppBooted, stubMapTiles } from './fixtures/appShell'
 import {
-  cancelOrder, createVotingOrder, IOrderSnapshot, ISession, login, readOrder,
+  cancelOrder, createVotingOrder, ISession, login, readOrder,
 } from './fixtures/taxiApi'
 import { DESTINATION, PASSENGER_STORAGE, PICKUP, miniOrderCard } from './fixtures/passengerUi'
 
