@@ -178,6 +178,14 @@ test('RB-E2E-001 — passenger form → ordinary driver dispatch → accept', as
       .toBeVisible({ timeout: 90_000 })
     await pickupMarker.evaluate((element: HTMLElement) => element.click())
 
+    // Выбор pickup-маркера открывает штатную CardModal. Закрываем её кликом
+    // по внешней области (outsideClick в CardModal), иначе она перекрывает
+    // кнопку основного действия карты и перехватывает pointer events.
+    const orderCardModal = driverPage.locator('.status-card__modal').filter({ visible: true })
+    await expect(orderCardModal, 'открылась карточка выбранного заказа').toBeVisible()
+    await orderCardModal.evaluate((element: HTMLElement) => element.click())
+    await expect(orderCardModal, 'карточка заказа закрыта перед действием карты').toBeHidden()
+
     const primaryAction = driverMapAction(driverPage, orderId)
     await expectDriverMapState(
       driverPage, orderId, DRIVER_STATE.Performer,
