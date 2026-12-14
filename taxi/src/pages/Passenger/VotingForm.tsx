@@ -1884,7 +1884,7 @@ function getChoiceOrderRemainingSeconds(order: IOrder, now: number = Date.now(),
   }
 
   const maxWaiting = getChoiceOrderEffectiveMaxWaitingSeconds(order, extraSeconds)
-  const startedAt = getOrderCreatedTimestamp(order)
+  const startedAt = getOrderWaitingStartedTimestamp(order)
 
   if (startedAt && maxWaiting)
     return maxWaiting - Math.max(0, (now - startedAt) / 1000)
