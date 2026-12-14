@@ -87,7 +87,7 @@ export const convertOrder = (order: any): IOrder => {
         // немедленного заказа), который backend использует в editWaitingTime.
         b_max_waiting: () => {
           const raw = order.b_max_waiting
-          if (typeof raw === 'number' || /^\\d+$/.test(String(raw ?? '').trim()))
+          if (typeof raw === 'number' || /^\d+$/.test(String(raw ?? '').trim()))
             return Number(raw)
 
           const deadline = parseMomentDate(raw)
