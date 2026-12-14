@@ -95,7 +95,7 @@ jobs:
       # Only pilot-critical lifecycle scenarios are run on each PR commit; the full
       # suite remains manual. Playwright includes the required setup dependency.
       - name: Run targeted real-backend E2E
-        run: npx playwright test e2e/real-backend-classic.spec.ts e2e/real-backend-classic-decline.spec.ts e2e/voting-lifecycle.spec.ts
+        run: npx playwright test e2e/real-backend-classic.spec.ts e2e/real-backend-classic-decline.spec.ts e2e/voting-lifecycle.spec.ts e2e/voting-order.spec.ts
         env:
           E2E_APP_URL: http://localhost:3000
           E2E_API_BASE: ${{ secrets.E2E_API_BASE }}
