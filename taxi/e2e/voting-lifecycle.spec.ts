@@ -85,8 +85,10 @@ test('VOTE-LIFECYCLE-001 — UI продлевает серверный срок
   const before = await readOrder(passenger, orderId)
   const oldDeadline = timestamp(before.b_max_waiting, 'b_max_waiting')
 
-  await expect(miniOrderCard(page, orderId), 'голосовой заказ появился у пассажира')
+  const card = miniOrderCard(page, orderId)
+  await expect(card, 'голосовой заказ появился у пассажира')
     .toBeVisible({ timeout: 60_000 })
+  await card.click()
 
   const extendButton = page.locator('.passenger-voting-form__waiting-extend').first()
   await expect(extendButton, 'кнопка таймера/продления доступна в панели голосования')
@@ -125,8 +127,10 @@ test('VOTE-LIFECYCLE-002 — истечение таймера в открыто
       cancelRequests.push(request.postData() ?? '')
   })
 
-  await expect(miniOrderCard(page, orderId), 'голосовой заказ появился у пассажира')
+  const card = miniOrderCard(page, orderId)
+  await expect(card, 'голосовой заказ появился у пассажира')
     .toBeVisible({ timeout: 60_000 })
+  await card.click()
 
   await expect.poll(async() => Number((await readOrder(passenger, orderId)).b_state), {
     message: 'после истечения таймера UI отменил заказ на backend',
@@ -142,6 +146,8 @@ test('VOTE-LIFECYCLE-003 — backend сам не отменяет просроч
   const before = await readOrder(passenger, orderId)
   const deadline = timestamp(before.b_max_waiting, 'b_max_waiting')
 
+  // Страница закрыта: ни один клиентский таймер не может отправить отмену.
+  await page.close()
   const waitMs = Math.max(0, deadline - Date.now()) + 5_000
   await new Promise(resolve => setTimeout(resolve, waitMs))
 
